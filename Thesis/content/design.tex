@@ -1,0 +1,84 @@
+%----------------------------------------------------------------------------
+\chapter{Tervezés}
+%----------------------------------------------------------------------------
+
+\section{A rendszer architektúrája}
+
+A rendszer architektúrája a következőben bemutatott fő egységekből áll, amelyek
+együttműködésükkel biztosítják az optimalizáló működését.
+
+Fontos, hogy ezek az egységek nem különálló
+mikroszolgáltatásokként működnek, hanem egy közös back-end, azaz háttéralkalmazás
+részei. Ez a megvalósított program méretéhez esetünkben elegendő.
+
+A rendszer fő komponenseit és külső kapcsolatait a \ref{fig:components}. ábra mutatja be.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figures/3_components.png}
+    \caption{Az optimalizáló rendszer fő komponensei és külső kapcsolatai}
+    \label{fig:components}
+\end{figure}
+
+Az első ilyen alkotóegység a megfigyelő, amelynek fő feladata
+az optimalizálandó alkalmazások metrikáinak és aktuális
+erőforrás-beállításainak lekérdezése. A mérési adatokat
+a \emph{Prometheus} \cite{prometheus} biztosítja, míg a példányszámot, a CPU- és
+memóriaigényeket, illetve ezek korlátait a Kubernetes API-n
+keresztül olvassa ki a rendszer. A megfigyelés az adott deploymenthez tartozó
+alkalmazáspéldányok használatát összesítve veszi figyelembe.
+A komponens a begyűjtött metrikák és Kubernetesben beállított erőforrásértékek
+alapján azonosítja azokat az eseteket, amelyeknél elemzés indokolt. 
+Ez egy konfigurációs fájlban meghatározott értékek alapján történik.
+Ilyen eset lehet például a túlméretezett CPU-erőforrásigény,
+a jelentős CPU-korlátozás vagy a memóriakorláthoz közeli
+állapot. Mivel ez determinisztikusan működik, ezért itt még nincs idő- és költségigényes modellhívás.
+A rendszer csak akkor kezdeményez javaslatkészítést, ha a megfigyelt helyzet ezt indokolja.
+
+A javaslatkészítő rész feladata a javasolt változtatások megformálása, és a hozzájuk tartozó magyarázat
+megfogalmazása az elküldött metrikák és a környezetet leíró további információk alapján.
+A külső MI-szolgáltató, ami esetünkben az OpenAI, megkapja az alkalmazások aktuális
+beállításait, az észlelt problémákat és a megengedett
+értékkorlátokat. Egy jól megfogalmazott rendszerutasítás határozza meg az LLM feladatát, 
+hogy mit kell elvégeznie és milyen formában kell visszaadnia az eredményt \cite{openai_text_guides}.
+
+A javaslat a szöveges indoklás mellett tartalmazza a célalkalmazást, a módosítás típusát és
+a konkrét új erőforrásértékeket vagy példányszámot, valamint egy kockázati besorolást, mindez strukturált formában \cite{openai_structured_outputs}.
+A program ellenőrzi a visszakapott adatokat, mielőtt azok jóváhagyásra megjelennének a felhasználónak.
+
+A javaslat elfogadása esetén a végrehajtó rész veszi át
+a feladatot. Itt szintén egy nagy nyelvi modellre
+támaszkodunk, de már eszközhasználattal kiegészítve, így már itt tekinthető \emph{ágensnek} \cite{wang2024survey}. 
+A programban két eszköz áll rendelkezésre, az egyik az aktuális alkalmazásbeállítások lekérdezésére,
+a másik a jóváhagyott változtatás elvégzésére szolgál. Ezek el vannak látva a szükséges ellenőrzésekkel.
+A rendszer ellenőrzi, hogy a célalkalmazás beállításai nem változtak-e meg a javaslat elkészítése óta, és hogy a végrehajtás valóban a jóváhagyott módosítást
+tartalmazza-e. Egyszerre egy végrehajtás történik, a további elfogadott javaslatok várakozásba kerülnek, ezzel elkerülve a párhuzamos végrehajtásból adódó konfliktusokat.
+Az ágens ezeknek az eszközöknek meghívásával vezérli a végrehajtást \cite{openai_function_calling},
+a tényleges módosítást az eszközök mögött álló programkód végzi a \emph{Kubernetes API-n keresztül} \cite{kubernetesapi}.
+
+Fontos, hogy a rendszerben történt változások, felhasználói interakciók nyomon követhetőek legyenek,
+ezért az ilyen adatok tárolására egy SQL relációs adatbázist használunk.
+Ennek a szerepe abban merül ki, hogy tárolja a javaslatokat, azok indokát, és a műveleti eredményeket, lehetővé téve ezek visszakövethetőségét.
+A tárolásnak köszönhetően később is nyomon követhető, hogy egy javaslat
+milyen megfigyelésből született, hogyan döntött a felhasználó, és milyen eredménnyel zárult.
+
+A rendszerhez létezik egy kliensoldali dashboard, azaz irányítópult ami a megjelenítésért felelős.
+Itt látszanak a megfigyelt alkalmazások metrikái, az aktuális erőforrás-beállításai és a javasolt változtatások.
+A felület lehetőséget biztosít manuális elemzés indítására, a javaslatok elfogadására vagy elutasítására és az elfogadottak visszavonására,
+valamint a korábbi műveletek eredményeinek visszakeresésére.
+
+A felhasználói felület és a háttérlogika összekötésére, illetve annak vezérlésére az API szolgál, amely definiálja a
+szükséges végpontokat a megfelelő működéshez. Itt folyik az adatok lekérése és a felhasználói interakció kezelése.
+
+A rendszer a háttérben akkor is folytatja a megfigyelést, amikor a felhasználó nem tartja nyitva az irányítópultot.
+Erőforrás-módosítás azonban csak jóváhagyás után történik, mivel ez az éles alkalmazás allokációit módosítja, így
+ez a döntés a felhasználónál marad.
+
+\section{A megfigyelés és a helyzetfelismerés}
+
+\section{A javaslatkészítés}
+
+\section{A jóváhagyás és a biztonságos végrehajtás}
+
+\section{Az adattárolás és a felhasználói interakció}
+
+\section{Technológiaválasztások}

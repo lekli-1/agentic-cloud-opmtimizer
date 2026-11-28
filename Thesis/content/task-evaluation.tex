@@ -25,6 +25,13 @@ Itt fontos megjegyezni, hogy a felhőszolgáltatónál üzembe helyezett rendsze
 a bérelt virtuális gépek számát vagy méretét nem érintik, ezért
 a változtatások se nem csökkentik, se nem növelik a bérelt gépek költségét.
 
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.55\textwidth]{figures/2_basic_flow.png}
+  \caption{Az optimalizálási folyamat lépéseit bemutató folyamatábra}
+  \label{fig:basic-flow}
+\end{figure}
+
 \section{A vizsgált metrikák és a beavatkozások hatóköre}
 A CPU (Central Processing Unit) -használat azt vizsgálja, hogy az applikáció mekkora processzorkapacitást
 vesz igénybe. Itt a vizsgált mennyiség mértékegysége a millicore, amely egy CPU-mag
@@ -67,6 +74,7 @@ A végrehajtáshoz a felhasználónak manuálisan kell jóváhagynia a javasolt 
 \section{Kiértékelés módja}
 A kiértékelésnél 5 forgatókönyvet alapján vizsgálunk, amelyeket 4 mintalkalmazáson fogunk kiértékelni.
 A forgatókönyvek a következők:
+
 \begin{itemize}
     \item \emph{cpu-hungry - vertikális skálázás} - Azt az esetet mutatja be, amikor az applikáció több CPU-t használna, mint ami allokálva van neki.
     Itt jellemzően a korlátozás közel 100 százalékos értéket érhet el, itt a CPU allokáció növelését várjuk.
@@ -80,6 +88,7 @@ A forgatókönyvek a következők:
     a memóriából is jelentős rész használva van, de nem közelíti meg a memóriacsúcs a limitet.
     Itt arra számítunk, hogy nem kapunk változtatási javaslatot.
 \end{itemize}
+
 
 A kiértékelésnél a helyességet úgy fogjuk vizsgálni, hogy megnézzük, tényleg megfelelő javaslatot ad a rendszer,
 illetve hogy végrehajtásnál tényleg a javaslatban szereplő erőforrás-allokációk, illetve példányszám változások lépnek érvénybe.

@@ -96,7 +96,15 @@
 \bibitem{CNCF}
 {Cloud Native Computing Foundation}:
 \bibNewBlock Cloud native computing foundation definition.
-\bibNewBlock \url{https://github.com/cncf/toc/blob/main/DEFINITION.md}, 2026.
+\bibNewBlock \url{https://github.com/cncf/toc/blob/main/DEFINITION.md}, 2025.
+\bibNewBlock Megtekintés dátuma: 2026-09-23.
+
+\bibitem{kubernetesapi}
+{Kubernetes Authors}:
+\bibNewBlock Kubernetes api concepts.
+\bibNewBlock
+  \url{https://kubernetes.io/docs/reference/using-api/api-concepts/}, 2026.
+\bibNewBlock Megtekintés dátuma: 2026-11-15.
 
 \bibitem{NEURIPS2020_6b493230}
 Patrick Lewis\bibAnd 0Ethan Perez\bibAnd 0Aleksandra Piktus\bibAnd 0Fabio
@@ -111,5 +119,43 @@ Patrick Lewis\bibAnd 0Ethan Perez\bibAnd 0Aleksandra Piktus\bibAnd 0Fabio
 \bibNewBlock
 \bibUrll{URL} >https://proceedings.neurips.cc/paper_files/paper/2020/file/
   6b493230205f780e1bc26945df7481e5-Paper.pdf>.
+
+\bibitem{openai_function_calling}
+{OpenAI Authors}:
+\bibNewBlock Openai function calling guide.
+\bibNewBlock
+  \url{https://developers.openai.com/api/docs/guides/function-calling?api-mode=responses},
+  2026.
+\bibNewBlock Megtekintés dátuma: 2026-11-15.
+
+\bibitem{openai_structured_outputs}
+{OpenAI Authors}:
+\bibNewBlock Openai structured outputs guide.
+\bibNewBlock
+  \url{https://developers.openai.com/api/docs/guides/structured-outputs?api-mode=responses},
+  2026.
+\bibNewBlock Megtekintés dátuma: 2026-11-15.
+
+\bibitem{openai_text_guides}
+{OpenAI Authors}:
+\bibNewBlock Openai text api guides: Message roles and instruction following.
+\bibNewBlock
+  \url{https://developers.openai.com/api/docs/guides/text#message-roles-and-instruction-following},
+  2026.
+\bibNewBlock Megtekintés dátuma: 2026-11-15.
+
+\bibitem{prometheus}
+{Prometheus Authors}:
+\bibNewBlock Prometheus: Overview.
+\bibNewBlock \url{https://prometheus.io/docs/introduction/overview/}, 2026.
+\bibNewBlock Megtekintés dátuma: 2026-11-15.
+
+\bibitem{wang2024survey}
+Lei Wang\bibAnd 0Chen Ma\bibAnd 0Xueyang Feng\bibAnd 0Zeyu Zhang\bibAnd 0Hao
+  Yang\bibAnd 0Jingsen Zhang\bibAnd 0Zhiyuan Chen\bibAnd 0Jiakai Tang\bibAnd
+  0Xu~Chen\bibAnd 0Yankai Lin\bibEtAl .:
+\bibNewBlock A survey on large language model based autonomous agents.
+\bibNewBlock {\em Frontiers of computer science}, 18. \'evf. (2024) 6. sz.,
+  186345.~p.
 
 \end{thebibliography}

@@ -1,15 +1,24 @@
 \select@language {magyar} \contentsline {chapter}{Kivonat}{i}{chapter*.2}%
 \select@language {english} \contentsline {chapter}{Abstract}{ii}{chapter*.3}%
 \select@language {magyar} \contentsline {chapter}{\numberline {1}Bevezetés}{1}{chapter.1}%
-\select@language {magyar} \contentsline {chapter}{\numberline {2}Előzmények}{3}{chapter.2}%
-\select@language {magyar} \contentsline {chapter}{\numberline {3}A feladat értelmezése}{5}{chapter.3}%
-\select@language {magyar} \contentsline {section}{\numberline {3.1} A feladat célja és értelmezése}{5}{section.3.1}%
-\select@language {magyar} \contentsline {section}{\numberline {3.2}A vizsgált metrikák és a beavatkozások hatóköre}{5}{section.3.2}%
-\select@language {magyar} \contentsline {section}{\numberline {3.3}Funkcionális követelmények}{6}{section.3.3}%
-\select@language {magyar} \contentsline {section}{\numberline {3.4}Kiértékelés módja}{6}{section.3.4}%
-\select@language {magyar} \contentsline {chapter}{\numberline {4}Lokális fejlesztés}{8}{chapter.4}%
-\select@language {magyar} \contentsline {chapter}{Irodalomjegyz\'ek}{9}{chapter.4}%
-\select@language {magyar} \contentsline {chapter}{Függelék}{10}{appendix*.6}%
-\select@language {magyar} \contentsline {section}{\numberline {F.1}Nyilatkozat generatív mesterséges intelligencia alkalmazásáról}{10}{section.F.1}%
-\select@language {magyar} \contentsline {section}{\numberline {F.2}A TeXstudio felülete}{11}{section.F.2}%
-\select@language {magyar} \contentsline {section}{\numberline {F.3}Válasz az ,,Élet, a világmindenség, meg minden'' kérdésére}{12}{section.F.3}%
+\select@language {magyar} \contentsline {chapter}{\numberline {2}A feladat értelmezése}{4}{chapter.2}%
+\select@language {magyar} \contentsline {section}{\numberline {2.1} A feladat célja és értelmezése}{4}{section.2.1}%
+\select@language {magyar} \contentsline {section}{\numberline {2.2}A vizsgált metrikák és a beavatkozások hatóköre}{6}{section.2.2}%
+\select@language {magyar} \contentsline {section}{\numberline {2.3}Funkcionális követelmények}{6}{section.2.3}%
+\select@language {magyar} \contentsline {section}{\numberline {2.4}Kiértékelés módja}{7}{section.2.4}%
+\select@language {magyar} \contentsline {chapter}{\numberline {3}Előzmények és elméleti háttér}{8}{chapter.3}%
+\select@language {magyar} \contentsline {chapter}{\numberline {4}Tervezés}{10}{chapter.4}%
+\select@language {magyar} \contentsline {section}{\numberline {4.1}A rendszer architektúrája}{10}{section.4.1}%
+\select@language {magyar} \contentsline {section}{\numberline {4.2}A megfigyelés és a helyzetfelismerés}{12}{section.4.2}%
+\select@language {magyar} \contentsline {section}{\numberline {4.3}A javaslatkészítés}{12}{section.4.3}%
+\select@language {magyar} \contentsline {section}{\numberline {4.4}A jóváhagyás és a biztonságos végrehajtás}{12}{section.4.4}%
+\select@language {magyar} \contentsline {section}{\numberline {4.5}Az adattárolás és a felhasználói interakció}{12}{section.4.5}%
+\select@language {magyar} \contentsline {section}{\numberline {4.6}Technológiaválasztások}{12}{section.4.6}%
+\select@language {magyar} \contentsline {chapter}{\numberline {5}Implementáció és üzembe helyezés}{13}{chapter.5}%
+\select@language {magyar} \contentsline {section}{\numberline {5.1}Lokális fejlesztés}{13}{section.5.1}%
+\select@language {magyar} \contentsline {section}{\numberline {5.2}A Microsoft Azure környezet}{13}{section.5.2}%
+\select@language {magyar} \contentsline {chapter}{\numberline {6}Kiértékelés}{14}{chapter.6}%
+\select@language {magyar} \contentsline {chapter}{\numberline {7}Összegzés és továbbfejlesztési lehetőségek}{15}{chapter.7}%
+\select@language {magyar} \contentsline {chapter}{Irodalomjegyz\'ek}{16}{chapter.7}%
+\select@language {magyar} \contentsline {chapter}{Függelék}{17}{appendix*.8}%
+\select@language {magyar} \contentsline {section}{\numberline {F.1}Nyilatkozat generatív mesterséges intelligencia alkalmazásáról}{17}{section.F.1}%

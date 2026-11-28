@@ -1,0 +1,68 @@
+This is BibTeX, Version 0.99d (TeX Live 2025/Debian)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: thesis.aux
+The style file: huplain.bst
+A level-1 auxiliary file: include/titlepage.aux
+A level-1 auxiliary file: include/declaration_HU.aux
+A level-1 auxiliary file: content/abstract.aux
+A level-1 auxiliary file: content/introduction.aux
+A level-1 auxiliary file: content/task-evaluation.aux
+A level-1 auxiliary file: content/prelude.aux
+A level-1 auxiliary file: content/design.aux
+A level-1 auxiliary file: content/implementation.aux
+A level-1 auxiliary file: content/evaluation.aux
+A level-1 auxiliary file: content/summary-and-future.aux
+A level-1 auxiliary file: content/appendices.aux
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated glb_str_ptr (elt_size=4) to 20 items from 10.
+Reallocated global_strs (elt_size=200001) to 20 items from 10.
+Reallocated glb_str_end (elt_size=4) to 20 items from 10.
+Reallocated wiz_functions (elt_size=4) to 6000 items from 3000.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Database file #1: bib/mybib.bib
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+You've used 8 entries,
+            4991 wiz_defined-function locations,
+            1174 strings with 13451 characters,
+and the built_in function-call counts, 29242 in all, are:
+= -- 5344
+> -- 280
+< -- 4
++ -- 2135
+- -- 326
+* -- 487
+:= -- 1090
+add.period$ -- 29
+call.type$ -- 8
+change.case$ -- 52
+chr.to.int$ -- 0
+cite$ -- 8
+duplicate$ -- 4788
+empty$ -- 431
+format.name$ -- 63
+if$ -- 5882
+int.to.chr$ -- 0
+int.to.str$ -- 8
+missing$ -- 2
+newline$ -- 145
+num.names$ -- 18
+pop$ -- 903
+preamble$ -- 1
+purify$ -- 44
+quote$ -- 22
+skip$ -- 231
+stack$ -- 0
+substring$ -- 3167
+swap$ -- 3363
+text.length$ -- 4
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 40
+warning$ -- 0
+while$ -- 165
+width$ -- 9
+write$ -- 193
