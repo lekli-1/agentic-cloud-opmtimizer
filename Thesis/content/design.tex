@@ -74,8 +74,137 @@ Erőforrás-módosítás azonban csak jóváhagyás után történik, mivel ez a
 ez a döntés a felhasználónál marad.
 
 \section{A megfigyelés és a helyzetfelismerés}
+A megfigyeléshez a használati adatok, azaz a CPU-átlag, CPU-p95, memóriacsúcs és a CPU-korlátozási arány önmagukban nem adnak
+megfelelő képet a beavatkozást igénylő esetek felismerésére. Ezek mellett szükség van a megfigyelt applikációk
+aktuális erőforrás-beállításaira, mert például képzeljük el, hogy csak annyit tudunk, hogy az egyik applikáció
+100 millicore CPU-t használ. Ebből nem derül ki, hogy igényel-e beavatkozást CPU szempontból, mivel az erőforrás-beállítása lehet akár 1000 millicore,
+vagy akárcsak 100 millicore.
+Első esetben valószínűleg az adott app túlméretezett, a másodikban pedig valószínűleg alul.
+
+A használati és a beállítási adatok alapvetően két különböző forrásból jönnek.
+Az egyik ilyen forrás, amelytől a használati metrikák származnak, a korábban említett Prometheus.
+Mellette a Kubernetes API biztosítja a lehetőséget a Deploymentek példányszámának, a CPU- és memóriaigények, illetve ezek korlátainak
+lekérdezésére. A program a metrikákat Deployment szinten értékeli, az adott alkalmazáshoz tartozó példányok használatának összesítésével, ami azt jelenti, hogy
+az applikációkhoz tartozó példányok CPU- és memóriahasználati metrikáit a rendszer időpontonként összeadja, majd az időablakra ezután számolja ki a CPU-átlagot,
+a CPU-p95-öt és a memóriacsúcsot. A CPU-korlátozási arányt a korlátozott és az összes CPU-kótaperiódus összesített számának hányadosából számoljuk.
+A beállítási adatoknál pedig példányonként az igényeket és a korlátokat megszorozzuk az adott alkalmazás példányszámával.
+
+A megfigyelésnél a pillanatnyi értékből nem lenne célszerű erőforrás-módosítási javaslatokat készíteni, ugyanis
+akkor a rendszer érzékeny lenne a rövid, akár másodpercnyi magas terhelési csúcsokra, amelyek nem feltétlen jelentenek problémát,
+ezért inkább időablakokat vizsgálunk, amelyek a következő módon alakulnak:
+
+\begin{itemize}
+    \item \emph{Megfigyelés gyakorisága} - Az alkalmazások állapotképe jelenleg 30 másodpercenként frissül, azaz
+    ilyen gyakran kérdezgetjük le mind a használati, mind a beállítási adatokat. Ez a művelet gyors, és nem jár modellhasználati pénzköltséggel, mivel
+    nincs AI modell hívás.
+    \item \emph{Csúszó mérési időablak} - A mostani beállítás szerint egy 10 perces időszakból számoljuk ki az összesített metrikákat,
+    ekkora időablakból, már jobb eséllyel különböztethetőek meg a tartósabb erőforrás-használat változások a pillanatnyi ingadozásoktól.
+    \item \emph{Minimum fennálló probléma ideje} - A probléma minimum fennálló idejéhez 2 perc van beállítva. Ez azt jelenti, hogy
+    legalább ennyi ideig kell ugyanannak problémának folyamatosan fennállnia változatlan erőforrás-beállításokkal, mielőtt automatikus elemzés történhet.
+    Nem minden ilyen esemény után küld a rendszer egy kérést a külső MI-szolgáltató felé, de ha igen, akkor az viszont már pénzbe kerül.
+\end{itemize}
+
+Felmerülhet a kérdés, hogy milyen saját szabályokkal észleljük a problémás eseteket? Erre a választ a \ref{tab:detection-rules} táblázat tartalmazza.
+
+\begin{table}[H]
+    \centering
+    \caption{A helyzetfelismerés szabályai és alapértelmezett küszöbértékei}
+    \label{tab:detection-rules}
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabular}{||p{0.25\linewidth}|p{0.65\linewidth}||}
+        \hline
+        Probléma & Szabály \\
+        \hline
+        CPU-túlmérezezés & CPU-p95 $<$ az összesített CPU-request 30\%-a.\\
+        \hline
+        CPÚ-alulméretezés &  CPU-p95 $>$ az összesített CPU-request 90\%-a, vagy a CPU-korlátozási arány $>$ 20\%. \\
+        \hline
+        Memóriakockázat &  Memóriacsúcs $>$ az összesített memórialimit 85\%-a.\\
+        \hline
+    \end{tabular}
+\end{table}
+
+Az imént mutatott táblázat és felsorolás egyszerű saját szabályokat mutat be, amelyekre egy konfigurációs \emph{Python-fájl} \ref{PLACEHOLDER} áll rendelkezésre, benne később módosíthatóak
+többek között ezek az értékek, például a rendszer finomhangolása érdekében.
+
+Korábban említettem, hogy nem minden észlelt problémás esemény után indítunk automatikusan javaslatkészítést. Ahhoz, hogy
+ez a kérés valóban elinduljon, három feltétel szükséges. Új vagy megváltozott problémát kell észlelnie a rendszernek.
+A további két feltétel pedig az, hogy a probléma a szükséges ideig
+fennáljon és az elemzéshez rendelkezésre álljanak a szükséges adatok. Ezeket a feltételeket minden megfigyelési 
+ciklusban ellenőrizzük, ami jelen állás szerint 30 másodperces gyakoriságot jelent. A manuális elemzés kihagyhatja a kétperces
+várakozást.
+
+Ha valami miatt hiányozna hejzetfelismeréshez szükséges adat, akkor az adott alkalmazás értékelése elhaszatódik. Ez azért van így,
+mert ha a hiányzó adatot nullának tekintenénk, akkor az tévesen alacsony erőforrás-használatot jelezne.
+
 
 \section{A javaslatkészítés}
+A felismert problémákhoz a javaslatkészítő választ konkrét új
+erőforrásértékeket vagy példányszámot. Ezt a feladatot egy nagy nyelvi
+modell végzi, amely a módosításhoz rövid indoklást is megfogalmaz.
+A felhasználó ezek alapján ismerheti meg, hogy milyen változtatást
+javasol a rendszer, és milyen megfontolások állnak mögötte.
+
+Az elemzéshez összeállítjuk a megfigyelt applikációk adatait.
+A bemenetben szerepelnek az aktuális CPU- és memóriabeállítások,
+a példányszám, az összesített használati metrikák és az észlelt
+problémák. Ezekhez hozzátartozik a megfigyelés időpontja,
+a mérési időablak hossza és a módosítások megengedett értékhatárai is.
+Egy kérés egyszerre több, elemzésre alkalmas alkalmazást is
+tartalmazhat, a javaslatkészítéshez pedig egyetlen modellhívás történik.
+
+Rendszerutasításban adjuk meg az elvégzendő feladatot és a követendő
+szabályokat \cite{openai_text_guides}. Ebben rögzítjük, hogy
+a javaslatokat az átadott adatokra kell alapozni, és az egy alkalmazásnál
+jelentkező problémákat együtt kell figyelembe venni.
+A javasolt erőforrásértékeket példányonként kérjük vissza.
+Ez lényeges különbség a használati metrikákhoz képest, amelyek
+továbbra is Deployment szintű összesítések.
+
+A választ előre meghatározott JSON-séma szerint kérjük
+\cite{openai_structured_outputs}. A séma leírja a szükséges mezőket
+és azok adattípusait, amelyekkel a program közvetlenül tud dolgozni.
+Egy javaslat tartalmazza a célalkalmazás azonosítását,
+a módosítás típusát, az új CPU- és memóriaigényeket,
+ezek korlátait és a példányszámot. Az értékek mellett szerepel
+a szöveges indoklás és a modell által megadott alacsony, közepes
+vagy magas kockázati besorolás is.
+
+Kétféle módosítást különböztetünk meg. A \texttt{resize} esetén
+a CPU- és memóriaigények, illetve ezek korlátai változhatnak,
+változatlan példányszám mellett. A \texttt{scale} a példányszám
+módosítására szolgál, az erőforrás-beállítások megtartásával.
+Ezek a vertikális és az alkalmazásszintű horizontális skálázásnak
+felelnek meg. Mindkét esetben mind az öt érték visszakerül
+a válaszba, a változatlanul hagyott beállításokkal együtt.
+A javaslat tehát az alkalmazás teljes tervezett erőforrás-beállítását
+és példányszámát megadja.
+
+Feldolgozáskor a program külön ellenőrzi a kapott javaslatokat.
+Megvizsgálja, hogy a célalkalmazás szerepelt-e az elemzésben,
+az értékek a megengedett határokon belül vannak-e, és az igények
+nem haladják-e meg a hozzájuk tartozó korlátokat.
+A művelet típusához tartozó szabályokat is ellenőrizzük.
+Például egy \texttt{scale} javaslatnál a CPU-requestnek meg kell
+egyeznie az aktuális értékével. A változtatás nélküli
+javaslatokat elutasítjuk. Hibás adat esetén rögzítjük az elutasítás
+okát, az ugyanabban a válaszban található érvényes javaslatokat
+pedig megtartjuk.
+
+Előfordulhat, hogy a modell a megadott keretek között nem talál
+hasznos változtatást. Ilyenkor üres javaslatlista is elfogadható
+eredmény. Ettől eltérő eset, ha a válasz feldolgozhatatlan,
+vagy az összes benne szereplő javaslat érvénytelen.
+Ezeket sikertelen elemzésként kezeljük.
+
+Az elfogadott javaslatokat az elkészítésükhöz felhasznált megfigyeléssel
+együtt eltároljuk. Később visszakereshető, hogy milyen metrikák
+és beállítások alapján születtek az ajánlások.
+Az irányítópulton a felhasználó áttekintheti az új értékeket
+és az indoklást, majd dönthet a javaslat elfogadásáról vagy
+elutasításáról. A jóváhagyott módosítás végrehajtását
+a következő részben mutatom be.
+
 
 \section{A jóváhagyás és a biztonságos végrehajtás}
 
