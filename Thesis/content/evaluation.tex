@@ -1,4 +1,29 @@
 %----------------------------------------------------------------------------
 \chapter{Kiértékelés}
 %----------------------------------------------------------------------------
+
+% A 3.3-ból áthelyezett kiinduló anyag a mérési korlátok tárgyalásához.
+% A kiértékelés megírásakor a tényleges mérési gyakorisághoz, az összesítéshez
+% és az eredményekből levonható következtetésekhez kapcsolva dolgozzuk ki.
+% Az alábbi megjegyzések nem kész kiértékelési állítások.
+%
+% Hivatkozás: a memória working-set értéke az adott méréshez tartozik;
+% a meglévő cAdvisor-forrás container_memory_working_set_bytes metrikája.
+% Az adatgyűjtés gyakoriságát a Prometheus scrape_interval beállítása szabályozza:
+% Prometheus: Configuration,
+% https://prometheus.io/docs/prometheus/latest/configuration/configuration/
+%
+% A mintákból számított memóriacsúcs nem feltétlenül a futás közben elért legnagyobb érték,
+% mivel megtörténhet, hogy egy memóriahasználati csúcs kimaradhat két mérés között.
+% A gyakoribb lekérdezés ezen önmagában nem segít, ha közben nem történt
+% új mérés \cite{cadvisor_prometheus_metrics,PROMETHEUS_MINTAVETEL}.
+% Az átlagolás szintén tompíthatja a rövid terhelési csúcsokat, ugyanis
+% alacsony átlag mellett is előfordulhatott rövid ideig magas használat.
+%
+% Az alkalmazásszintű összesítés az egyes példányok eltérő terhelését
+% elfedheti. Alacsony összesített használat mellett is előfordulhat, hogy
+% egy példány túlterhelt, miközben más példányok kapacitása kihasználatlan.
+% Emellett a CPU- és memóriaadatok nem helyettesítik a válaszidő vagy más
+% szolgáltatási cél mérését. Ezekből önmagukban nem állapítható meg, hogy
+% egy erőforrás-módosítás javította-e a felhasználók által tapasztalt működést.
  

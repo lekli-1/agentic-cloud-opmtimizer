@@ -84,9 +84,17 @@ Első esetben valószínűleg az adott app túlméretezett, a másodikban pedig 
 A használati és a beállítási adatok alapvetően két különböző forrásból jönnek.
 Az egyik ilyen forrás, amelytől a használati metrikák származnak, a korábban említett Prometheus.
 Mellette a Kubernetes API biztosítja a lehetőséget a Deploymentek példányszámának, a CPU- és memóriaigények, illetve ezek korlátainak
-lekérdezésére. A program a metrikákat Deployment szinten értékeli, az adott alkalmazáshoz tartozó példányok használatának összesítésével, ami azt jelenti, hogy
+lekérdezésére \cite{kubernetes_manage_resources}.
+% Hivatkozás: a Kubernetes Resource Management for Pods and Containers dokumentációja,
+% különösen a requests/limits mezők jelentése és a CPU- és memóriaegységek.
+% https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
+A program a metrikákat Deployment szinten értékeli, az adott alkalmazáshoz tartozó példányok használatának összesítésével, ami azt jelenti, hogy
 az applikációkhoz tartozó példányok CPU- és memóriahasználati metrikáit a rendszer időpontonként összeadja, majd az időablakra ezután számolja ki a CPU-átlagot,
-a CPU-p95-öt és a memóriacsúcsot. A CPU-korlátozási arányt a korlátozott és az összes CPU-kótaperiódus összesített számának hányadosából számoljuk.
+a CPU-p95-öt és a memóriacsúcsot. A CPU-korlátozási arányt a korlátozott és az összes CPU-kótaperiódus összesített számának hányadosából számoljuk
+\cite{cadvisor_prometheus_metrics}.
+% Hivatkozás: a cAdvisor Prometheus-metrikáinak leírása; a container_cpu_cfs_periods_total
+% és a container_cpu_cfs_throttled_periods_total számlálók jelentése.
+% https://github.com/google/cadvisor/blob/master/docs/storage/prometheus.md
 A beállítási adatoknál pedig példányonként az igényeket és a korlátokat megszorozzuk az adott alkalmazás példányszámával.
 
 A megfigyelésnél a pillanatnyi értékből nem lenne célszerű erőforrás-módosítási javaslatokat készíteni, ugyanis
@@ -124,7 +132,7 @@ Felmerülhet a kérdés, hogy milyen saját szabályokkal észleljük a problém
     \end{tabular}
 \end{table}
 
-Az imént mutatott táblázat és felsorolás egyszerű saját szabályokat mutat be, amelyekre egy konfigurációs \emph{Python-fájl} \ref{PLACEHOLDER} áll rendelkezésre, benne később módosíthatóak
+Az imént mutatott táblázat és felsorolás egyszerű saját szabályokat mutat be, amelyekre egy konfigurációs \emph{Python-fájl} \ref{config-python} áll rendelkezésre, benne később módosíthatóak
 többek között ezek az értékek, például a rendszer finomhangolása érdekében.
 
 Korábban említettem, hogy nem minden észlelt problémás esemény után indítunk automatikusan javaslatkészítést. Ahhoz, hogy
@@ -140,26 +148,26 @@ mert ha a hiányzó adatot nullának tekintenénk, akkor az tévesen alacsony er
 
 \section{A javaslatkészítés}
 A felismert problémákhoz a javaslatkészítő választ konkrét új
-erőforrásértékeket vagy példányszámot. Ezt a feladatot egy nagy nyelvi
-modell végzi, amely a módosításhoz rövid indoklást is megfogalmaz.
-A felhasználó ezek alapján ismerheti meg, hogy milyen változtatást
-javasol a rendszer, és milyen megfontolások állnak mögötte.
+erőforrásértékeket vagy példányszámot. Egy nagy nyelvi modell
+végzi ezt a feladatot, amely a módosításhoz rövid indoklást is megfogalmaz.
+Ezek alapján a felhasználó nagyobb betekintést kap, hogy milyen változtatást
+javasol a rendszer, és milyen magyarázatok állnak mögötte.
 
-Az elemzéshez összeállítjuk a megfigyelt applikációk adatait.
 A bemenetben szerepelnek az aktuális CPU- és memóriabeállítások,
 a példányszám, az összesített használati metrikák és az észlelt
 problémák. Ezekhez hozzátartozik a megfigyelés időpontja,
-a mérési időablak hossza és a módosítások megengedett értékhatárai is.
+a mérési időablak hossza és a módosítások megengedett határai is.
 Egy kérés egyszerre több, elemzésre alkalmas alkalmazást is
-tartalmazhat, a javaslatkészítéshez pedig egyetlen modellhívás történik.
-
+tartalmazhat, a javaslatkészítéshez egyetlen modellhívás történik.
 Rendszerutasításban adjuk meg az elvégzendő feladatot és a követendő
-szabályokat \cite{openai_text_guides}. Ebben rögzítjük, hogy
+szabályokat \cite{openai_text_guides}. A rendszerutasítás szövege
+a függelék \ref{system_prompt}. szakaszában található.
+Ebben leírjuk, hogy
 a javaslatokat az átadott adatokra kell alapozni, és az egy alkalmazásnál
 jelentkező problémákat együtt kell figyelembe venni.
 A javasolt erőforrásértékeket példányonként kérjük vissza.
-Ez lényeges különbség a használati metrikákhoz képest, amelyek
-továbbra is Deployment szintű összesítések.
+Ez egy lényeges különbség a használati metrikákhoz képest, amelyek
+Deploymentenként összesített értékek.
 
 A választ előre meghatározott JSON-séma szerint kérjük
 \cite{openai_structured_outputs}. A séma leírja a szükséges mezőket
@@ -168,46 +176,406 @@ Egy javaslat tartalmazza a célalkalmazás azonosítását,
 a módosítás típusát, az új CPU- és memóriaigényeket,
 ezek korlátait és a példányszámot. Az értékek mellett szerepel
 a szöveges indoklás és a modell által megadott alacsony, közepes
-vagy magas kockázati besorolás is.
-
-Kétféle módosítást különböztetünk meg. A \texttt{resize} esetén
+vagy magas kockázati érték is.
+Kétféle módosítást különböztetünk meg. A "resize", azaz átméretezés esetén
 a CPU- és memóriaigények, illetve ezek korlátai változhatnak,
-változatlan példányszám mellett. A \texttt{scale} a példányszám
+változatlan példányszám mellett. A "scale", azaz skálázás a példányszám
 módosítására szolgál, az erőforrás-beállítások megtartásával.
 Ezek a vertikális és az alkalmazásszintű horizontális skálázásnak
-felelnek meg. Mindkét esetben mind az öt érték visszakerül
+felelnek meg \cite{kubernetes_manual_scaling}.
+% Hivatkozás: a Kubernetes Autoscaling Workloads áttekintése a horizontális és
+% vertikális skálázás fogalmáról, valamint a kézi skálázás lehetőségéről.
+% https://kubernetes.io/docs/concepts/workloads/autoscaling/
+Mindkét esetben mind az öt érték visszakerül
 a válaszba, a változatlanul hagyott beállításokkal együtt.
 A javaslat tehát az alkalmazás teljes tervezett erőforrás-beállítását
 és példányszámát megadja.
 
-Feldolgozáskor a program külön ellenőrzi a kapott javaslatokat.
-Megvizsgálja, hogy a célalkalmazás szerepelt-e az elemzésben,
+Feldolgozáskor a program egyenként ellenőrzi a kapott javaslatokat, pontosabban
+megvizsgálja, hogy a célalkalmazás szerepelt-e az elemzésben,
 az értékek a megengedett határokon belül vannak-e, és az igények
 nem haladják-e meg a hozzájuk tartozó korlátokat.
 A művelet típusához tartozó szabályokat is ellenőrizzük.
-Például egy \texttt{scale} javaslatnál a CPU-requestnek meg kell
+Például egy scale javaslatnál a CPU-requestnek meg kell
 egyeznie az aktuális értékével. A változtatás nélküli
-javaslatokat elutasítjuk. Hibás adat esetén rögzítjük az elutasítás
+javaslatok elutasításra kerülnek. Hibás adat esetén rögzítjük az elutasítás
 okát, az ugyanabban a válaszban található érvényes javaslatokat
 pedig megtartjuk.
 
 Előfordulhat, hogy a modell a megadott keretek között nem talál
-hasznos változtatást. Ilyenkor üres javaslatlista is elfogadható
+hasznos változtatást. Ilyenkor az üres javaslatlista is elfogadható
 eredmény. Ettől eltérő eset, ha a válasz feldolgozhatatlan,
 vagy az összes benne szereplő javaslat érvénytelen.
-Ezeket sikertelen elemzésként kezeljük.
+Az ilyenfajta elemzések sikertelennek számítanak.
 
 Az elfogadott javaslatokat az elkészítésükhöz felhasznált megfigyeléssel
 együtt eltároljuk. Később visszakereshető, hogy milyen metrikák
-és beállítások alapján születtek az ajánlások.
-Az irányítópulton a felhasználó áttekintheti az új értékeket
+és beállítások alapján születtek.
+
+A webes felületen a felhasználó áttekintheti az új értékeket
 és az indoklást, majd dönthet a javaslat elfogadásáról vagy
-elutasításáról. A jóváhagyott módosítás végrehajtását
-a következő részben mutatom be.
+elutasításáról. A jóváhagyott módosítás végrehajtása
+a következő részben kerül bemutatásra.
 
 
 \section{A jóváhagyás és a biztonságos végrehajtás}
 
+A javaslat elkészülése után a felhasználó a webes irányítópultban dönthet
+annak elfogadásáról vagy elutasításáról. A jóváhagyás a megjelenített
+alkalmazásra és a konkrét értékekre vonatkozik, ezeket a végrehajtó
+már nem változtathatja meg.
+
+Egyszerre egy végrehajtás történhet. Ha közben további javaslatokat
+fogad el a felhasználó, azok várólistára kerülnek, ahonnan
+a jóváhagyás sorrendjében indulnak el. Ez a FIFO (First In, First Out)
+működésnek felel meg. A feldolgozás a háttérben
+zajlik, ezért közben az irányítópult tovább használható.
+A műveletek eredménye, az éppen végrehajtás alatt lévő műveletek és a várakozó műveletek mindegyike a felületen látható.
+Ezeket az állapotokat adatbázisban tároljuk.
+
+A végrehajtó két eszközt használhat. A \emph{get\_deployment}
+lekérdezi az aktuális helyzetet, az \emph{apply\_change}
+pedig az elfogadott változtatások végrehajtását végzi.
+Az eszközök meghívását nagy nyelvi modell vezérli, amely megadja a függvény nevét
+és a szükséges paramétereket. A hívások mögött álló programkód
+futtatásáról az alkalmazás gondoskodik \cite{openai_function_calling}.
+Egy végrehajtáshoz összesen maximum öt eszközhívás megengedett.
+
+Elsőként az aktuális beállításokat kell lekérdezni.
+A javaslat elkészítése óta eltelt időben nem kizárt, hogy az alkalmazást
+valamilyen változás érte, erre különösen akkor nagyobb az esély, ha a végrehajtás a sorban is
+várakozott. A program a Deployment aktuális beállításait összehasonlítja a javaslat alapjául
+szolgáló megfigyelésben elmentett beállításokkal.
+Amennyiben ez a kettő eltér, leáll a folyamat és új elemzés szükséges.
+Sikeres lekérdezés után használható az \emph{apply\_change} eszköz, amely
+ellenőrzi a kapott célalkalmazást, a jóváhagyott értékeket,
+az értékhatárokat és a művelet típusához tartozó szabályokat.
+A módosítási kérésbe bekerül a Kubernetes által
+nyilvántartott \emph{resourceVersion} érték is.
+Ezzel a szerver felismerheti a lekérdezés óta történt újabb
+változást, és ütközésként elutasíthatja a kérést
+\cite{kubernetes_versioning}.
+
+A valódi módosítás előtt egy szerveroldali próbát,
+azaz \emph{dry-run} kérést küldünk.
+A Kubernetes API feldolgozza és ellenőrzi a kérést,
+de a változtatást nem menti el
+\cite{kubernetes_dry_run}.
+
+A próba eredményében szereplő beállításokat összevetjük
+a jóváhagyott értékekkel. Ha megfelelőek, elküldjük a tényleges
+módosítást, majd annak válaszát is ellenőrzés alá vetjük.
+Ezt követi a várakozás az alkalmazás kívánt állapotára.
+A Pod-sablon erőforrásértékeinek változtatása új rolloutot indít,
+a példányszám módosítása pedig a futó példányok számát igazítja
+az új beállításhoz \cite{kubernetes_deployment_updating}.
+A végrehajtó figyeli, hogy a vezérlő feldolgozta-e a változást,
+és az elvárt számú példány frissített, kész és elérhető
+állapotba került-e. A várakozás időkorlátos. 
+A végrehajtás fő lépéseit a \ref{fig:execution-sequence}. ábra
+mutatja be.
+
+ 
+\begin{figure}[H]
+    \centering
+    \includegraphics[
+        width=\linewidth,
+        height=0.8\textheight,
+        keepaspectratio
+    ]{figures/4_execution_sequence.png}
+    \caption{A jóváhagyott módosítás LLM-vezérelt végrehajtásának
+    egyszerűsített menete}
+    \label{fig:execution-sequence}
+\end{figure}
+
+Hibánál a művelet sikertelen állapotot kap, és eltároljuk
+a hiba okát. Előfordulhat például, hogy a Kubernetes már
+alkalmazta a módosítást, de az időkorláton belül nem sikerült
+megvárni a kívánt állapotot. Ilyenkor a sikertelen eredményből
+nem következik, hogy az alkalmazás beállításai változatlanok
+maradtak. A módosítást nem próbáljuk meg automatikusan újra,
+a folytatás előtt ellenőrizni kell az aktuális Deploymentet.
+A háttéralkalmazás újraindításakor a várakozó és a félbeszakadt
+végrehajtásokat is sikertelenként lezárjuk. Az elmentett
+előzményekből követhető, meddig jutott a feldolgozás,
+de a korábbi jóváhagyások alapján nem indul újabb végrehajtás.
+
+A módosítás lezárása után az érintett alkalmazás
+elemzésével egy teljes mérési időablakot várunk, ami jelenleg 10 percet jelent.
+Erre azért van szükség, mert a folyamatos megfigyelésnél az összesített metrikák még a változás
+előtti használatot is tartalmazzák, ami be tudna zavarni az új elemzésnél.
+A változtatás utáni első teljes időablakban vett megfigyelést
+eltároljuk a végrehajtás mellett. A többi, elemzésre alkalmas
+applikáció feldolgozása közben folytatódhat.
+
+A sikeresen végrehajtott módosításokhoz kézi visszaállítási
+lehetőség is tartozik, amelyet a felhasználó a \emph{Revert}
+művelettel kérhet. Ehhez megőrizzük a korábbi CPU- és
+memóriabeállításokat, a példányszámot és a módosítás utáni
+állapot azonosításához szükséges adatokat. Visszaállításkor
+a mentett értékeket használjuk, ekkor nincsen modellhívás.
+A kérés ugyanabba a várakozási sorba kerül, és ugyanazokon
+az ellenőrzött eszközökön halad át, mint az eredeti módosítás.
+Visszaállítás előtt ellenőrizzük, hogy az alkalmazás beállításai egyeznek-e az eredeti
+módosítás után elmentett állapottal. Ha az optimalizáló azóta ugyanennél az alkalmazásnál
+újabb módosítást kísérelt meg, a korábbi művelet már nem állítható vissza.
+
+Egy sikeres végrehajtáshoz egy visszaállítási kísérlet
+tartozhat. Ez külön, az eredeti művelethez kapcsolt bejegyzést
+kap, amelyben a visszaállítás eredménye is visszakereshető.
+
+
 \section{Az adattárolás és a felhasználói interakció}
 
+A rendszer működésének követéséhez az aktuális állapot mellett a korábbi
+javaslatokra és műveleti eredményekre is szükség van. Ezekből később
+visszakereshető, hogy milyen adatok alapján született egy javaslat,
+mit fogadott el a felhasználó, és mi történt a végrehajtás során.
+
+A megfigyelésből származó adatok tárolása több helyen történik.
+A metrikák idősorait a Prometheus tárolja \cite{prometheus},
+% Hivatkozás: a Prometheus hivatalos dokumentációja az idősoros adatmodellről
+% és a metrikák tárolásáról; az általános bemutatáshoz a meglévő forrás is használható.
+az optimalizáló pedig a legutóbbi megfigyelést a memóriában tartja.
+Ezt az állapotképet kérdezi le a felület az alkalmazások adatainak
+megjelenítéséhez. A javaslatokhoz és a műveletekhez kapcsolódó adatokat
+SQLite-adatbázisban őrizzük meg, amelynek használatához külön
+adatbázisszerver nem szükséges. Arról, hogy mi is az az SQLite, illetve, hogy hol érdemes használni, a Using SQLite
+című könyv első fejezetében olvashatunk \cite{kreibich2010using}.
+Nem kerül tehát minden harminc másodperces megfigyelés az adatbázisba,
+csak az elemzéshez és a végrehajtáshoz kapcsolódó megfigyeléseket
+mentjük el. A tárolási helyek szerepét a \ref{tab:data-storage} táblázat
+foglalja össze.
+
+\begin{table}[H]
+    \centering
+    \caption{Az adatok tárolási helye és szerepe a rendszerben}
+    \label{tab:data-storage}
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabular}{||p{0.24\linewidth}|p{0.20\linewidth}|p{0.43\linewidth}||}
+        \hline
+        Adatkör & Tárolás helye & Szerep \\
+        \hline
+        Metrikák idősorai & Prometheus &
+        A mérési időablakra vonatkozó számítások adatforrása. \\
+        \hline
+        Legutóbbi megfigyelés & A háttéralkalmazás memóriája &
+        Az aktuális állapot gyors lekérdezése és megjelenítése. \\
+        \hline
+        Javaslatok és műveleti adatok & SQLite &
+        A kapcsolódó megfigyelések, döntések és eredmények tartós megőrzése. \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Az adatbázis \emph{recommendations} táblája tartalmazza a javaslatokat.
+Egy rekord tartalmazza a célalkalmazást, a módosítás típusát,
+az új értékeket, az indoklást és a kockázati besorolást. Hozzátartozik
+az elemzéshez felhasznált megfigyelés is, az abban szereplő metrikákkal
+és erőforrás-beállításokkal együtt. Ezek a javaslat kiinduló adatai,
+amelyek akkor is megmaradnak, ha az applikáció közben már más
+beállításokkal fut. Végrehajtás esetén ugyanahhoz a rekordhoz
+kapcsolódnak a művelet időpontjai, a korábbi értékek, az eredmény
+és az esetleges hiba oka. A későbbi, tiszta mérési ablakból származó
+megfigyelést szintén ehhez rendeljük. Visszaállításkor külön rekord
+jön létre, amely az eredeti végrehajtáshoz kapcsolódik.
+A javaslat állapota a feldolgozás során változik. Lehet jóváhagyásra váró,
+sorban várakozó, végrehajtás alatt álló, végrehajtott, sikertelen vagy
+elutasított. Egy újabb javaslat leválthatja ugyanannak az alkalmazásnak
+a korábbi, még jóváhagyásra váró javaslatát. A régi rekord ilyenkor
+megmarad, és az elutasítás okánál szerepel, hogy új javaslat váltotta fel.
+
+A modellhasználat adatait az adatbázis \emph{llm\_calls} táblájában
+tároljuk el. Ide kerül az elküldött
+bemenet, a válasz, a használt modell, a tokenhasználat, az időigény és
+a becsült modellhasználati költség. Az ellenőrzés során elutasított
+javaslatok okai is visszakereshetők, és akkor is létrejön egy rekord,
+ha az elemzés sikertelen, vagy nem született változtatási javaslat.
+A végrehajtás több modellfordulóját egyetlen rekord foglalja
+össze, benne az eszközhívásokkal és azok eredményeivel.
+
+Ezek az adatok a rendszer későbbi kiértékelésénél is felhasználhatók,
+például egy elemzés vagy végrehajtás idő- és költségigényének vizsgálatához.
+
+Felhasználói oldalról a dashboard három fő része teszi áttekinthetővé
+a működést. Az alkalmazások táblázatában a legutóbbi megfigyelés
+metrikái, az erőforrás-beállítások és a példányszámok láthatók.
+A jóváhagyásra váró javaslatoknál az elemzéskori és a javasolt értékek
+egymás mellett jelennek meg, az indoklással és a kockázatukkal együtt.
+A korábbi műveletek az előzmények között kereshetők vissza.
+A felületen így külön helyet kap az aktuális állapot, a döntésre váró
+javaslat és a már feldolgozott esemény.
+
+% Ábrahely (opcionális): az irányítópult egyszerű, háromrészes felületi vázlata.
+% Az alkalmazások állapottáblázata, a javaslatok és az előzmények elhelyezése
+% látszódjon rajta, néhány példamezővel. Újabb folyamatábra itt nem szükséges.
+% A tényleges dashboard képernyőképét a megvalósítási fejezetben érdemes bemutatni.
+
+Manuális elemzés, jóváhagyás, elutasítás és visszaállítás is indítható
+a felületről. A kérések az API-n keresztül jutnak el a háttéralkalmazáshoz,
+amely elvégzi a feldolgozást és az ellenőrzéseket.
+
+A felület jelenleg öt másodpercenként kérdezi le az adatokat.
+Ez eltér a megfigyelés harminc másodperces gyakoriságától, tehát
+egy új felületi lekérdezés nem feltétlenül jelent új mérést.
+A megfigyelés időpontját is megjelenítjük, ebből látható,
+hogy mikor készült az alkalmazásokhoz tartozó állapotkép.
+Sikertelen frissítésnél a felület hibát jelez, a korábban megjelenített
+adatok pedig a következő sikeres frissítésig a helyükön maradhatnak.
+
+A felhasználó számára a végrehajtások állapota és a várakozási sor is megjelenik a felületen, miután jóváhagyás volt.
+Ha egy alkalmazásnál még a módosítás utáni mérési ablakra várunk,
+az irányítópult ezt is jelzi, egy visszaszámlálóval, amely azt mutatja, hogy mennyi idő múlva lehet új elemzés.
+A számláló lejárta csak tájékoztatás, az elemzés elérhetőségét
+a háttéralkalmazás határozza meg a friss megfigyelés alapján.
+
+Az előzmények a műveletek időrendjét követik, a legújabb eseményekkel
+elöl. Egy bejegyzés részleteinél megtekinthetők a kiinduló és a javasolt
+beállítások, a végrehajtás összefoglalója vagy hibaüzenete, és ha már
+rendelkezésre áll, a művelet utáni megfigyelés.
+A felhasználó itt a korábbi döntéshez tartozó adatokat látja,
+az alkalmazás pillanatnyi értékeit továbbra is az állapottáblázat mutatja.
+A sikeres végrehajtásokhoz tartozó visszaállítás innen kérhető,
+eredménye pedig az eredeti művelethez kapcsolódó bejegyzésben marad meg.
+
 \section{Technológiaválasztások}
+
+\subsection{A háttéralkalmazás technológiái}
+
+Az optimalizáló háttéralkalmazása Pythonban készült. Ebben a nyelvben
+az API, a megfigyelés és a modellhívások feldolgozása közös alkalmazásba
+szervezhető. A szükséges külső rendszerek eléréséhez, mint például a Kubernetes API, kész
+klienskönyvtárak állnak rendelkezésre, a saját kód így az optimalizálási
+folyamatot és annak ellenőrzéseit írja le.
+
+A háttéralkalmazás API-jához a FastAPI-t választottam, amelyet a korábbi
+csevegőrobotnál is használtam. A végpontok és a hozzájuk tartozó adatok
+Python-típusjelölésekkel adhatók meg, és a keretrendszer ezek alapján
+Swagger UI-val megjelenített interaktív API-dokumentációt készít \cite{fastapi} \cite{swagger_ui}.
+% Hivatkozás: a FastAPI dokumentációja a típusjelölésekről, a Pydantic-kapcsolatról,
+% az automatikus API-dokumentációról és az aszinkron kéréskezelésről.
+% https://fastapi.tiangolo.com/features/
+% https://fastapi.tiangolo.com/async/
+Ezen keresztül a végpontok böngészőből is kipróbálhatók, külön
+kliensprogram nélkül, így a fejlesztés során is folyamatosan könnyen kipróbálható a rendszer.
+Az alkalmazást az Uvicorn ASGI (Asynchronous Server Gateway Interface) webszerver futtatja, amely szponzorált kapcsolatban is áll a FastAPI-val.
+Az Uvicorn mélyebb tanulmányozásához a hivatalos weboldalukat ajánlom \cite{uvicorn}.
+Az aszinkron kéréskezelés mellett a megfigyelést és a végrehajtást
+háttérfeladatokként indítjuk, az időigényes, blokkoló hívásokat pedig
+külön szálakon futtatjuk, hogy a felület kérései eközben továbbra is
+kiszolgálhatók maradjanak, miközben az egyik végrehajtás még a modell válaszára
+vagy az alkalmazás állapotának változására vár. A háttérfeladatok indítását
+és lezárását a saját program kezeli, ugyanabban a folyamatban,
+amely az API-kéréseket is fogadja.
+
+Pydantic-modellek adják a feldolgozott adatok szerkezetét.
+A megfigyelések, a javaslatok és az API-válaszok mezőit ezekben
+definiáljuk. A típusok és a mezőkhöz megadott szabályok ellenőrizhetők
+az adatok feldolgozásakor, a már ellenőrzött objektumok pedig
+JSON-formátumba alakíthatók. Ugyanezekből a modellekből a javaslatok válaszformátumát megadó JSON-sémát is előállítjuk
+\cite{pydantic_models}.
+% Hivatkozás: a Pydantic dokumentációja az adatmodellekről, a validálásról,
+% a szerializációról és a modellekből előállítható JSON-sémáról.
+% https://pydantic.dev/docs/validation/latest/concepts/models/
+% https://pydantic.dev/docs/validation/latest/concepts/json_schema/
+Az összetartozó mezők közötti korlátokat külön validátorokkal
+ellenőrizzük, ezek nem mind jelennek meg az előállított
+JSON-sémában.
+
+\subsection{A megfigyelés és a modellkapcsolat eszközei}
+
+A metrikák forrásaként a Prometheust használjuk, amely az adatokat
+idősoros adatként gyűjti és tárolja. A hozzá tartozó PromQL (Prometheus Query Language) lekérdezésnyelv
+a metrikák kiválasztására és összesítésére szolgál \cite{prometheus}.
+A megfigyelő HTTP-n veszi át a lekérdezések eredményét, majd a saját
+adatmodelljébe rendezi azokat.
+
+A Deploymentek lekérdezéséhez és módosításához a Kubernetes hivatalos
+Python-kliensét használjuk.
+% Hivatkozás: a hivatalos Kubernetes Python-kliens dokumentációja,
+% amely a Kubernetes API műveleteit és adatmodelljeit teszi elérhetővé.
+% https://github.com/kubernetes-client/python
+A kliens a Kubernetes API műveleteit teszi elérhetővé a programból.
+A végrehajtási szabályokat és a jóváhagyott értékek ellenőrzését
+a saját eszközök kódja tartalmazza. A Kubernetes Python-kliensének részletes leírását a hivatalos GitHub-oldalukon találjuk \cite{kubernetes_python_client}.
+
+A javaslatkészítés és a végrehajtás modellhívásaihoz az OpenAI
+Python SDK-ját (Software Development Kit), vagyis a szolgáltatás elérését segítő fejlesztői
+könyvtárat használjuk. A könyvtár biztosítja a kérések elküldését
+és a válaszok feldolgozásához használható objektumokat.
+Az API támogatja a JSON-séma szerint kért választ és az
+eszközhívásokat \cite{openai_structured_outputs,openai_function_calling}.
+Ezeket a már bemutatott javaslatkészítésnél és végrehajtásnál
+használjuk. A jelenlegi folyamat kevés, előre meghatározott lépésből
+áll, ezért az SDK közvetlen használata kézenfekvőbbnek bizonyult, mint egy külön
+ágens-keretrendszer.
+
+A jelenlegi alapbeállítás a \emph{gpt-5.4-mini} modell, amely az OpenAI szerint egy olcsóbb, gyorsabb verziója a gpt-5.4-nek és
+erős modell a kódoláshoz, valamint a számítógép-használathoz. Részletesebb leírást az OpenAI dokumentációjában találunk \cite{gpt-5.4-mini}.
+A modell konfigurálható, viszont a rendszerhez olyan változatot kell megadni, amely támogatja a strukturált kimenetet és az
+eszközhívásokat.
+
+\subsection{Az adattárolás és a megjelenítés technológiái}
+
+Az adattároláshoz SQLite-ot választottunk, amely beágyazott relációs
+adatbázisként, külön adatbázisszerver nélkül működik
+\cite{kreibich2010using}. Az optimalizálóban a javaslatok és a
+műveleti eredmények megőrzéséhez egy kis méretű adatbázis elegendő.
+A tárolást a Python beépített \emph{sqlite3} modulján keresztül
+érjük el, az adatbázis-kezelő pedig közvetlenül az adatbázisfájlt
+olvassa és írja \cite{sqlite3python}. Egy külön adatbázisszerver működtetése ehhez
+újabb szolgáltatást és kapcsolatkezelést jelentene. Az adatbázis biztosítja a perzisztenciát, tehát a fájlba
+mentett adatok a háttéralkalmazás újraindítása után is
+visszaolvashatók. A javaslatokhoz és a modellhívásokhoz tartozó
+rekordok ebben a közös tárolóban kapcsolódnak egymáshoz.
+
+Felhasználói oldalon egyszerű HTML-, CSS- és JavaScript hármasra épül
+a dashboard. A HTML adja az oldal szerkezetét, a CSS a megjelenést és a stílusokat,
+a JavaScript pedig az adatlekérést és a felület frissítését végzi.
+Az API-kérésekhez a böngésző beépített Fetch API-ját használjuk
+\cite{mdn_fetch_api}.
+% Hivatkozás: az MDN dokumentációja a Fetch API-val indított HTTP-kérésekről
+% és a JSON-válaszok feldolgozásáról.
+% https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch
+A statikus állományokat ugyanaz a FastAPI-alkalmazás szolgálja ki,
+a felület módosításaihoz nincs szükség külön buildelésre.
+A néhány adatnézet és felhasználói művelet natív JavaScripttel
+kezelhető, a jelenlegi feladathoz ezért nincsen használva
+frontend-keretrendszer, mint a React vagy a Vue.js.
+
+A használt technológiákat és feladataikat a
+\ref{tab:technology-choices}. táblázat foglalja össze.
+
+% Táblázat helye: az alkalmazás technológiáinak és szerepüknek rövid összefoglalása.
+\begin{table}[H]
+    \centering
+    \caption{Az alkalmazásban használt technológiák és feladataik}
+    \label{tab:technology-choices}
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabular}{||p{0.30\linewidth}|p{0.60\linewidth}||}
+        \hline
+        Technológia & Feladat a rendszerben \\
+        \hline
+        Python, FastAPI, Uvicorn &
+        A háttéralkalmazás futtatása, HTTP API és háttérfeladatok. \\
+        \hline
+        Pydantic &
+        Adatmodellek, ellenőrzés, szerializáció és JSON-séma előállítása. \\
+        \hline
+        Prometheus, PromQL &
+        Metrikák gyűjtése, tárolása és összesített lekérdezése. \\
+        \hline
+        Kubernetes Python-kliens &
+        Deploymentek lekérdezése és módosítása a Kubernetes API-n keresztül. \\
+        \hline
+        OpenAI SDK, gpt-5.4-mini &
+        Modellhívások a javaslatok és az eszközkérések előállításához. \\
+        \hline
+        SQLite &
+        Javaslatok és műveleti adatok tartós megőrzése. \\
+        \hline
+        HTML, CSS, JavaScript &
+        Az irányítópult szerkezete, megjelenése és adatlekérése. \\
+        \hline
+    \end{tabular}
+\end{table}

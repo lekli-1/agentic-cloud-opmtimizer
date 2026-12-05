@@ -1,6 +1,8 @@
 %----------------------------------------------------------------------------
 \chapter{Előzmények és elméleti háttér}
 %----------------------------------------------------------------------------
+% Korábbi szöveg, változatlanul megőrizve.
+\begin{comment}
 Korábban említettem, hogy önálló labor tantárgy kerertein belül foglalkoztam
 a felhő natív architektúra elemeivel egy konkrét webapplikáció fejlesztése révén,
 amely egy weboldalra könnyen beágyazható csevegőrobotot takart. Az akkori
@@ -70,3 +72,445 @@ visszakövethető legyen.
 A megfelelő kontextus mellett a javaslatok ellenőrzése is fontos. A rendszer ezért külön
 ellenőrzi, hogy a modell által megadott értékek megfelelnek-e az előírt korlátoknak,
 a tényleges módosítás pedig csak felhasználói jóváhagyás után történhet meg.
+\end{comment}
+
+\section{A korábbi projekt és a kiinduló tapasztalatok}
+\label{sec:previous-project}
+
+% Hivatkozás: a saját, 2026-os önálló labor beszámolója
+% (irasbeli_beszamolo_veges.pdf), a korábbi csevegőrobot céljáról és megvalósításáról.
+Korábban említettem, hogy önálló labor tantárgy keretein belül foglalkoztam
+a felhőnatív architektúra elemeivel egy konkrét webapplikáció fejlesztése révén,
+amely egy weboldalra könnyen beágyazható csevegőrobotot takart. Az akkori
+feladat során mély betekintést nyertem a felhőnatív applikációk világába, illetve
+a nagy nyelvi modellek használatába \cite{ONALLO_LABOR_BESZAMOLO}.
+
+A korábbi és ezen projekt között sok átfedés
+van a használt technológiák terén. Az általam megvalósított felhőoptimalizáló
+rendszerben az API a felhasználói felület és az alkalmazás háttérlogikája közötti
+kapcsolatot biztosítja. Az API-hoz mindkét esetben a FastAPI-t használtam,
+amelyről majd később lesz bővebben szó. A konténeres futtatás és a nagy nyelvi
+modellel való kommunikáció szintén mindkét alkalmazásnál fontos szerepet kapott.
+
+A hasonló építőelemek mellett a két alkalmazás feladata eltér egymástól.
+A csevegőrobot esetében a vektoradatbázis a tudásbázist alkotja és a benne történő keresést segíti, 
+a visszakeresett információk a felhasználó kérdésének megválaszolását támogatják.
+Az optimalizálóban már nem a felhasználó kérdésére kell szöveges választ adni, hanem
+a futó alkalmazások beállításait kell értékelni és akár megváltoztatni.
+A háttérlogika a megfigyelő által gyűjtött mérési adatokat használja fel,
+a nagy nyelvi modelltől optimalizálási javaslatot kér, majd felhasználói jóváhagyás után,
+különböző ellenőrzések mellett módosítja az orkesztrátor által futtatott alkalmazás
+beállításait.
+
+A következőkben először a Kubernetes működését és az erőforrás-kezelés alapjait
+mutatom be, majd a nagy nyelvi modellekre épülő ágensműködés fogalmait tekintem át.
+
+\section{Felhőnatív működés és Kubernetes}
+\label{sec:cloud-native-kubernetes}
+
+% Szövegátvétel: a saját, 2026-os önálló labor beszámoló
+% nyomtatott 3. oldalának konténerizációs bekezdése, a szükséges pontosításokkal.
+% Hivatkozás: a felhőnatív szemlélet és a konténerizáció kapcsolata; CNCF-definíció.
+A felhőnatív architektúra hordozhatóságának és rugalmasságának egyik technológiai
+alapját a konténerizáció adja.
+% Hivatkozás: konténerkép és futó konténer különbsége, több példány indítása;
+% Docker: What is a container? https://docs.docker.com/learn/content/what-is-a-container/
+Ez a technológia lehetővé teszi, hogy az alkalmazást, annak futtatókörnyezetét
+és szoftveres függőségeit egyetlen egységbe, konténerképbe csomagoljuk.
+A konténerkép önmagában még nem futó alkalmazás. A képből indított konténer
+egy elkülönített folyamatkörnyezetben fut, ugyanabból a képből pedig több
+konténer is létrehozható \cite{docker_what_is_a_container}.
+
+% Hivatkozás: konténerek és VM-ek eltérése a fenti Docker-forrásból;
+% a kernel- és architektúrakorlátokhoz Docker: Multi-platform builds,
+% https://docs.docker.com/build/building/multi-platform/
+Szemben a hagyományos virtuális gépekkel (Virtual Machine, VM), amelyek saját
+vendég operációs rendszert és kernelt futtatnak, a Linux-konténerek az operációs
+rendszer szintjén futnak és a futtató gép kernelét osztják meg.
+Emiatt nincs szükség minden konténerhez külön teljes operációs rendszer
+indítására. A csomagolt függőségek megkönnyítik a fejlesztői, teszt- és éles
+környezet közötti átvitelt, de a konténerizáció önmagában nem garantálja, hogy
+az alkalmazás mindenhol azonos módon működik. A hardverarchitektúra, a kernel
+és a külső szolgáltatások elérhetősége továbbra is befolyásolhatja a futtatást
+\cite{docker_multiplatform}.
+
+
+
+
+
+
+
+
+
+% Hivatkozás: a Kubernetes feladatai és az alkalmazások csomópontokon történő kezelése;
+% Kubernetes Components: https://kubernetes.io/docs/concepts/overview/components/
+Amikor több konténert egy vagy több gépen futtatunk, az alkalmazások konténerizálásán túl
+a példányok elhelyezését, állapotát és esetleges kiesését is kezelni kell.
+Ezeket a feladatokat fogja össze a konténerorkesztráció.
+A Kubernetes az alkalmazások futtatását a rendelkezésre álló Node-okon (csomópontokon)
+szervezi és felügyeli \cite{kubernetes_components}.
+
+% Hivatkozás: vezérlősík és munkacsomópontok szerepe a fenti komponensdokumentációból;
+% a futtatókörnyezetekhez Kubernetes: Container Runtimes,
+% https://kubernetes.io/docs/setup/production-environment/container-runtimes/
+Egy Kubernetes-klaszter vezérlősíkból (control plane) és egy vagy több
+munkacsomópontból (worker node) áll. A vezérlősíkon működő API-szerver adja a
+klaszter vezérlési felületét. Az ütemező a Podnak nevezett futtatási egységeket
+rendeli megfelelő node-okhoz, a vezérlők pedig a beállított állapot
+fenntartásán dolgoznak. A klaszter állapotadatait az etcd tárolja.
+Az alkalmazások futtatását a worker node-ok (munkacsomópontok) biztosítják.
+Ezeken a kubelet felügyeli a Podok futását, a konténerek indítását és
+leállítását pedig egy container runtime (konténerfuttatókörnyezet) végzi. Ilyen például a containerd vagy a Docker Engine.
+\cite{kubernetes_container_runtimes}.
+
+
+
+
+
+A klaszter általános felépítését és fő komponenseit a
+\ref{fig:kubernetes-components}. ábra szemlélteti.
+A csomópontok száma és a felhőszolgáltatóhoz kapcsolódó komponensek a
+telepítéstől függnek, ezért az ábra nem a saját környezet pontos
+elrendezését mutatja.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/5_components_of_kubernetes.png}
+    \caption{A Kubernetes-klaszter általános felépítése és fő komponensei.
+    Forrás: The Kubernetes Authors \cite{kubernetes_components}, az elrendezés módosításával.
+    \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.}
+    \label{fig:kubernetes-components}
+\end{figure}
+
+% Hivatkozás: programozható Kubernetes API a meglévő kubernetesapi forrásból;
+% az objektumok és a kívánt állapot fogalmához Objects In Kubernetes,
+% https://kubernetes.io/docs/concepts/overview/working-with-objects/
+A Kubernetes API-on keresztül az alkalmazások állapotát leíró objektumok
+programból is lekérdezhetők és módosíthatók \cite{kubernetesapi}.
+Ez az orkesztrátor vezérlési felülete. Az objektumokkal a kívánt állapotot írjuk le,
+például azt, hogy hány alkalmazáspéldány fusson.
+A vezérlők feladata, hogy az aktuális futtatást ehhez igazítsák, így az egyes
+példányok indítását nem kell külön-külön kézzel vezérelni \cite{kubernetes_objects}.
+
+% Hivatkozás: a Pod mint legkisebb telepíthető egység, közös hálózati környezet
+% és az alkalmazáspéldányok külön Podokban történő futtatása; Kubernetes: Pods,
+% https://kubernetes.io/docs/concepts/workloads/pods/
+% A Deployment, a Pod-sablon és a ReplicaSet kapcsolatához a meglévő
+% kubernetes_deployment_updating forrás teljes Deployments oldala használható:
+% https://kubernetes.io/docs/concepts/workloads/controllers/deployment/
+Kubernetes legkisebb telepíthető egysége a Pod, amely egy vagy több konténert fog
+össze, amelyek ugyanazon a csomóponton, közös hálózati környezetben futnak.
+Több alkalmazáspéldányt külön Podokban futtatunk, ezek kezelésére
+használható a Deployment, amelyben megadjuk a Podok létrehozásához használt
+sablont és a kívánt példányszámot. A Deployment ReplicaSet objektumokon
+keresztül gondoskodik a Podok létrehozásáról és a példányszám fenntartásáról.
+\cite{kubernetes_pods,kubernetes_deployment_updating}.
+
+% Hivatkozás: a Service és a változó Pod-címektől elválasztott hálózati elérés;
+% Kubernetes: Service, https://kubernetes.io/docs/concepts/services-networking/service/
+% A névterek szerepéhez, a nevek hatóköréhez és a klaszterszintű objektumokhoz:
+% Kubernetes: Namespaces,
+% https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/
+Az alkalmazáspéldányokhoz a Service közös elérési pontot biztosít.
+Így a klienseknek nem kell külön követniük az egyes Podok változó
+IP-címeit \cite{kubernetes_service}. Ezeknek az objektumoknak a logikai
+csoportosítását a névterek (namespace) teszik lehetővé.
+Egy adott típusú objektum neve a saját névterén belül egyedi, különböző
+névterekben azonban ugyanaz a név is használható.
+Nem minden Kubernetes-objektum tartozik névtérhez: a node-ok például
+klaszterszintűek \cite{kubernetes_namespaces}.
+
+A bemutatott objektumokkal leírható az alkalmazások futtatási környezete és
+kívánt példányszáma. Az, hogy ezek a beállítások megfelelőek-e, már az
+erőforrásigényektől és a tényleges használattól is függ.
+A következő részben ezért a CPU és a memória kezelését és a skálázási
+lehetőségeket mutatom be.
+
+\section{Erőforrás-kezelés és skálázás}
+\label{sec:resource-management-background}
+
+A vizsgált metrikákat és a beavatkozások hatókörét már a
+\ref{sec:metrics-scope}. részben meghatároztam. Itt az erőforrás-beállítások
+futtatásra gyakorolt hatását és a méretezési döntések feltételeit
+tekintem át.
+
+% Hivatkozás: a requests ütemezési szerepe és a csomópontok kiosztható kapacitása;
+% Kubernetes: Resource Management for Pods and Containers,
+% https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
+Az erőforrásigények (requests) megadásával azt jelezzük, mennyi
+CPU-val és memóriával számoljon az ütemező a Pod elhelyezésekor.
+Ehhez a csomópontok kiosztható kapacitását és az ott már elhelyezett Podok
+beállított igényeit veszi figyelembe. Az új példány számára ezek alapján
+keres megfelelő futtatási helyet, nem pusztán a pillanatnyilag mért
+erőforrás-használatból indul ki \cite{kubernetes_manage_resources}.
+
+% Hivatkozás: CPU-limit érvényesítése a Kubernetes-forrásból; a CPU-időkvóta
+% és az időszak mechanizmusa a Linux CFS Bandwidth Control dokumentációjából.
+% https://docs.kernel.org/scheduler/sched-bwc.html
+A korlátok (\texttt{limits}) már a futás közbeni erőforrás-használatot
+szabályozzák. A CPU-limit érvényesítésének alapmechanizmusa Linuxon a
+folyamatcsoporthoz rendelt CPU-időkvóta. Ez meghatározza, hogy egy adott
+időszakon belül mennyi CPU-időt használhatnak fel a konténer folyamatai.
+Ha ezt a keretet felhasználják, a további futtatásuk a következő időszakig
+késleltetődhet. A program így időszakosan várakozásra kényszerülhet, ezért lassabban futhat.
+A CPU-request túllépése ezzel szemben önmagában még nem jelent korlátozást:
+ha a csomóponton van szabad CPU-kapacitás és a limit is megengedi,
+a konténer a beállított igénynél többet is felhasználhat
+\cite{kubernetes_manage_resources,linux_cpu_quota}.
+
+% Hivatkozás: a memórialimit reaktív érvényesítése és az OOM miatti leállítás;
+% a fenti Kubernetes erőforrás-kezelési dokumentáció.
+A memórialimit elérése más következménnyel járhat.
+A kernel memóriahiányos helyzetben (Out of Memory, OOM) a konténer valamelyik
+folyamatát leállíthatja. A korlátozás reaktív, így a határ átlépése nem minden esetben
+jár azonnali leállítással.
+\cite{kubernetes_manage_resources}.
+
+% Hivatkozás: a requests és limits eltérő szerepe, az ütemezési feltételek
+% és a rendelkezésre álló csomópontkapacitás a Kubernetes-forrásból.
+Vertikális méretezésnél a request és a limit módosítása a fentebb említettek miatt eltérő
+hatással jár. A nagyobb request szigorúbb kapacitásfeltételt jelent a Pod
+elhelyezésekor, a limit megemelése pedig magasabb használatot enged meg.
+Ez utóbbi azonban nem hoz létre új fizikai erőforrást, csak a meglévő
+kapacitás felhasználásának korlátját változtatja meg.
+Túl nagy request esetén más alkalmazások számára kevesebb ütemezhető
+kapacitás maradhat, még akkor is, ha az adott konténer éppen alig használja
+az erőforrásokat.
+
+% Hivatkozás: az alkalmazáspéldányok számának módosítása a meglévő
+% kubernetes_manual_scaling forrásból. A hatékonysági feltételek nem
+% garantált gyorsulást vagy saját mérési eredményt jelentenek.
+A horizontális méretezés hatását elsősorban az határozza meg, hogy a
+terhelés megosztható-e az alkalmazás példányai között.
+Egymástól független kérések párhuzamos kiszolgálásához hasznos lehet több
+Pod, de ez önmagában nem emeli meg az egyes példányok CPU- és memóriakorlátját.
+Egy nem megosztható feladat vagy a példányok által közösen használt,
+szűk keresztmetszetet jelentő szolgáltatás esetén a példányszám növelése
+nem feltétlenül hoz javulást. Az új Podok elhelyezéséhez szintén
+rendelkezésre kell állnia a szükséges kapacitásnak.
+Emiatt a két skálázási mód közötti választásnál nem elég az
+erőforrás-használat nagyságát figyelni, a terhelés jellegét is
+figyelembe kell venni \cite{kubernetes_manual_scaling}.
+
+A két skálázási mód különbségét a \ref{fig:workload-scaling}. ábra
+szemlélteti, azonos kiinduló beállítások mellett.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/6_vertical_vs_horizontal.png}
+    \caption{Vertikális és horizontális alkalmazásskálázás.
+    Szemléltető példa egykonténeres Podokkal, változatlan node-szám és
+    -méret mellett.}
+    \label{fig:workload-scaling}
+\end{figure}
+
+A mért erőforrás-használat és az aktuális beállítások összevetése
+segíthet felismerni a túlméretezésre, CPU-korlátozásra vagy
+memóriakockázatra utaló jeleket. Ezek az adatok alapot adnak a
+beállítások és a példányszám módosítására irányuló javaslatokhoz.
+A következő részben a nagy nyelvi modellek szerepét és az ágensműködés
+alapjait mutatom be.
+
+\section{Nagy nyelvi modellek és ágensműködés}
+\label{sec:llm-agent-background}
+
+A nyelvi modellekre épülő alkalmazások megértéséhez a modell
+válaszkészítését és az azt felhasználó program működését egyaránt
+át kell tekinteni.
+
+\subsection{A nyelvi modell bemenete és válasza}
+\label{subsec:llm-input-output}
+
+A nagy nyelvi modell (Large Language Model, LLM) nagy mennyiségű
+szöveges adaton tanított modell, amely a tanult mintázatok és a kapott
+bemenet alapján állít elő választ. A bemenetben szövegesen megadható,
+hogy milyen feladatot kell elvégeznie, például milyen szempontok szerint
+értékeljen egy adathalmazt. A válasz nem feltétlenül csak csevegőszöveg:
+magyarázat mellett számszerű vagy más, rendszerezett adatokat is
+tartalmazhat. A modell így egy adatfeldolgozó alkalmazás részeként is
+használható \cite{wang2024survey,openai_text_guides}.
+
+A válasz elkészítéséhez átadott információk alkotják a modell
+kontextusát. Ebben az elvégzendő feladatot leíró utasítás és a
+feldolgozandó adatok egyaránt helyet kaphatnak. Egy erőforrás-kezelési
+feladatban például a használati adatok jelentik a vizsgálat alapját,
+az utasítás pedig azt mondja meg, hogy milyen szempontok szerint kell
+azokat értékelni. A rendszerutasítás a modell feladatát és a válaszával
+szembeni elvárásokat rögzítheti \cite{openai_text_guides}.
+A futó alkalmazások pillanatnyi állapota nem következik a modell
+tanítás során megszerzett ismereteiből, ezért ezeket az információkat
+az alkalmazásnak kell a bemenetben biztosítania.
+
+% Szerkesztői megjegyzés: megfontolandó RAG-kitérő, a 3.4-tervben egyeztetve.
+% A végleges szerkesztéskor ellenőrizni, hogy nem ismétli-e a 3.1-et.
+% Szövegátvétel: a változatlan kommentblokk RAG-definíciós mondata.
+A visszakeresés és a szöveggenerálás összekapcsolására szolgál az úgynevezett
+RAG (Retrieval-Augmented Generation) \cite{NEURIPS2020_6b493230}, vagyis visszakereséssel kiegészített szöveggenerálás.
+Ilyenkor a rendszer egy külső tudásforrásban keresi meg a kérdéshez
+kapcsolódó információkat, majd ezekkel egészíti ki a modell bemenetét.
+A válasz így az adott feladathoz kiválasztott információkra is
+támaszkodhat. A kontextus azonban nem csak visszakereséssel állítható
+össze: a rendelkezésre álló mérési adatok közvetlenül is átadhatók
+a modellnek.
+
+A válasz további felhasználását megkönnyíti, ha az előre meghatározott
+szerkezetű adatként érkezik. A JSON (JavaScript Object Notation)
+adatcsere-formátumban például külön mezőben szerepelhet egy javasolt
+érték és a hozzá tartozó indoklás. A JSON-séma megadhatja a szükséges
+mezőket és azok adattípusát. A strukturált kimenet támogatásával a
+modelltől ilyen séma szerint kérhető a válasz
+\cite{openai_structured_outputs}.
+A programnak így nem a szöveges magyarázatból kell kinyernie az adatokat,
+hanem a megfelelő mezőket dolgozhatja fel.
+A szabályos szerkezet ugyanakkor önmagában nem bizonyítja, hogy
+a javaslat célszerű; a feladathoz tartozó feltételeket külön kell
+ellenőrizni.
+
+\subsection{Eszközhasználat és emberi felügyelet}
+\label{subsec:tools-human-supervision}
+
+Egy LLM-alapú ágens a nyelvi modellt egy adott cél elérésére szervezett
+folyamat részeként használja. Ebben a környezet megfigyelése és az
+elérhető műveletek is szerepet kapnak. A környező program kapcsolja
+össze a megfigyeléseket, a modellhívásokat és a műveletek végrehajtását,
+a modell pedig a rendelkezésére bocsátott információk alapján
+segíti a következő lépés kiválasztását. Az ágens így nem azonos
+magával a nyelvi modellel, hanem a modell és a környezethez kapcsolódó
+program együttes működését jelenti \cite{wang2024survey}.
+
+Az eszközhasználat, vagyis a \emph{function calling} során az alkalmazás
+leírja, milyen eszközök állnak rendelkezésre, mire szolgálnak,
+és milyen bemenetet várnak. Egy eszköz lehet például egy külső rendszer
+állapotát lekérdező művelet. Amikor a modellnek további adatra vagy
+valamilyen műveletre van szüksége, a válaszában egy eszközhívást kérhet,
+megadva az eszköz nevét és a szükséges paramétereket.
+Ez még nem a művelet végrehajtása, hanem egy kérés az alkalmazás felé.
+A program elvégzi a szükséges ellenőrzéseket, és engedélyezett kérés
+esetén lefuttatja az eszköz kódját. Az eredményt ezután visszaadhatja
+a modellnek, amely annak ismeretében újabb eszközhívást kérhet,
+vagy lezárhatja a feladatot \cite{openai_function_calling}.
+Így a következő lépés már a feladat közben megszerzett információkra
+is épülhet.
+
+% Szerkesztői megjegyzés: megfontolandó ReAct-példa, a 3.4-tervben egyeztetve.
+% Szakirodalmi háttér, nem a saját algoritmus neve.
+% Hivatkozás: Yao és munkatársai, ReAct: Synergizing Reasoning and Acting
+% in Language Models, ICLR 2023; következtetési és cselekvési lépések kapcsolata.
+% https://arxiv.org/abs/2210.03629
+% https://arxiv.org/pdf/2210.03629v3
+A következtetés és a külső műveletek összekapcsolására szakirodalmi
+példa a Yao és munkatársai által bemutatott ReAct megközelítés.
+Ebben a modell következtetési lépései és a környezettel való
+interakció váltakozva segítik a feladat megoldását. Egy külső
+információforrás lekérdezése például olyan adatot szolgáltathat,
+amely alapján a modell módosíthatja a következő lépést \cite{REACT}.
+
+Emberi felügyelet mellett a javaslatkészítés és a beavatkozás
+engedélyezése különválasztható. A modell elkészítheti a javaslatot
+és annak indoklását, a felhasználó pedig mérlegelheti, hogy elfogadja-e
+az adott változtatást. A programbeli ellenőrzések ettől eltérő
+feladatot látnak el: azt vizsgálják, hogy a kérés megfelel-e az
+alkalmazásban megadott feltételeknek. A rendszerutasítás a modell
+válaszát irányítja, a ténylegesen megengedett műveleteket viszont
+az alkalmazásban megvalósított szabályok határolják.
+
+A következőkben a Kubernetes hagyományos szabályozóit és az
+erőforrás-kezeléshez kapcsolódó kutatási megoldásokat tekintem át,
+majd ezekhez viszonyítva mutatom be a saját megközelítés helyét.
+
+\section{Kapcsolódó megoldások és a saját megközelítés helye}
+\label{sec:related-resource-management}
+
+A kapcsolódó megoldásokat a felhasznált adatok, a döntési módszer
+és a beavatkozás alapján hasonlítom össze.
+
+% Hivatkozás: a HPA célérték-alapú példányszám-szabályozása és metrikaforrásai.
+% https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/
+A Kubernetes Horizontal Pod Autoscaler (HPA) a megfigyelt metrikákat
+megadott célértékekhez viszonyítva szabályozza az alkalmazás
+példányszámát. CPU- és memóriaadatok mellett egyedi vagy külső
+metrikákat is használhat. A vezérlő automatikusan módosítja a
+példányszámot, a megfelelő metrikaforrás és a célértékek megadása
+pedig az üzemeltető feladata \cite{KUBERNETES_HPA}.
+
+% Hivatkozás: a VPA használati adatokon alapuló ajánlásai és az Off frissítési mód.
+% https://github.com/kubernetes/autoscaler/tree/master/vertical-pod-autoscaler
+% https://github.com/kubernetes/autoscaler/blob/master/vertical-pod-autoscaler/docs/quickstart.md
+A Vertical Pod Autoscaler (VPA) a használat alakulása alapján
+javasol CPU- és memóriaigényeket a Podok konténereihez.
+Az ajánlások alkalmazását a beállított frissítési mód határozza meg.
+A frissítési házirend \texttt{Off} módjában az ajánlások elkészülnek
+és megtekinthetők, de a VPA nem módosítja automatikusan a Podok
+erőforrás-beállításait \cite{KUBERNETES_VPA}.
+
+% Hivatkozás: Zhang és munkatársai, Sinan: ML-Based and QoS-Aware Resource
+% Management for Cloud Microservices, ASPLOS 2021; tanított előrejelző modellek
+% és alkalmazásszintű késleltetési cél.
+% https://doi.org/10.1145/3445814.3446693
+% https://par.nsf.gov/servlets/purl/10232631
+A Zhang és munkatársai által bemutatott Sinan gépi tanulási modellekkel
+támogatja a mikroszolgáltatások erőforrás-kezelését.
+A célja az erőforrások takarékos felhasználása a teljes alkalmazás
+késleltetési céljának betartása mellett.
+A döntéshez az erőforrás- és teljesítményadatokat, valamint a
+szolgáltatások közötti függőségek hatását is figyelembe veszi.
+Két tanított modell a közeli késleltetést és a későbbi célmegsértés
+valószínűségét jelzi előre. A módszer előkészítéséhez ezért
+adatgyűjtés és modelltanítás is tartozik \cite{SINAN}.
+
+% Hivatkozás: Bai és munkatársai, ORACL, IEEE Transactions on Services Computing,
+% 2026; LLM-alapú allokáció, hibaok-feltárás és a modell előzetes felkészítése.
+% https://doi.org/10.1109/TSC.2026.3707982
+% https://arxiv.org/html/2602.05292v1
+Az ORACL nagy nyelvi modellt használ az erőforrás-allokáció és a
+hibaokok feltárásának összekapcsolására. Az erőforrásadatok mellett
+a késleltetést, a szolgáltatási célokat és a hibajeleket is
+figyelembe veszi. A szerzők a rendszerhez tanítóadatokat állítanak össze,
+és a modell következtetési lépéseit felügyelt finomhangolással,
+valamint megerősítéses tanulással fejlesztik.
+Az ORACL így egy előzetesen a feladathoz igazított modellre épülő
+megközelítés \cite{ORACL}.
+
+A bemutatott megoldások és a saját rendszer fő jellemzőit a
+\ref{tab:resource-management-comparison}. táblázat foglalja össze.
+\begin{table}[H]
+    \centering
+    \caption{Erőforrás-kezelési megközelítések összehasonlítása}
+    \label{tab:resource-management-comparison}
+    \renewcommand{\arraystretch}{1.15}
+    % Balra zárt cellák: a keskeny oszlopokban ne nyúljanak szét a szóközök.
+    \begin{tabular}{||p{0.15\linewidth}|p{0.29\linewidth}|p{0.22\linewidth}|p{0.21\linewidth}||}
+        \hline
+        \raggedright Megoldás & \raggedright Adatok és döntés &
+        \raggedright Beavatkozás & \raggedright Előkészítés \tabularnewline
+        \hline
+        \raggedright HPA & \raggedright Metrikák és célértékek &
+        \raggedright Példányszám automatikus módosítása &
+        \raggedright Metrikaforrás és célértékek \tabularnewline
+        \hline
+        \raggedright VPA & \raggedright Használati előzményekből ajánlás &
+        \raggedright Podbeállítások ajánlása vagy módosítása &
+        \raggedright VPA és frissítési házirend \tabularnewline
+        \hline
+        \raggedright Sinan & \raggedright Erőforrás- és késleltetési adatok; tanított modellek &
+        \raggedright Rétegenkénti erőforrás-allokáció &
+        \raggedright Adatgyűjtés és modelltanítás \tabularnewline
+        \hline
+        \raggedright ORACL & \raggedright Többféle telemetria; LLM-es hibaok-feltárás és allokáció &
+        \raggedright Erőforrás-allokáció &
+        \raggedright Tanítóadatok és finomhangolás \tabularnewline
+        \hline
+        \raggedright Saját rendszer & \raggedright CPU- és memóriaadatok; szabályok és LLM-javaslat &
+        \raggedright Erőforrásértékek és példányszám, jóváhagyással &
+        \raggedright Megfigyelés és modell-API; nincs saját tanítás \tabularnewline
+        \hline
+    \end{tabular}
+\end{table}
+
+A saját rendszerben a modell az erőforrásértékek vagy a példányszám
+módosítására adhat szövegesen indokolt javaslatot, amelyről a felhasználó
+dönt. A vizsgálat tárgya a javaslatkészítés és az elfogadott
+változtatás ellenőrzött végrehajtása, előre meghatározott
+CPU- és memóriaadatok alapján. Ehhez nem készítettem külön
+tanítási vagy finomhangolási folyamatot.
+Az összevetésben így egy közvetlen modell-API-ra épülő,
+jóváhagyással működő prototípust képvisel, amelynek felépítését
+és tervezési döntéseit a következő fejezetben mutatom be.

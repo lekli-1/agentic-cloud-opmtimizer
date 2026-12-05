@@ -7,18 +7,30 @@
 \select@language {magyar} \contentsline {section}{\numberline {2.3}Funkcionális követelmények}{6}{section.2.3}%
 \select@language {magyar} \contentsline {section}{\numberline {2.4}Kiértékelés módja}{7}{section.2.4}%
 \select@language {magyar} \contentsline {chapter}{\numberline {3}Előzmények és elméleti háttér}{8}{chapter.3}%
-\select@language {magyar} \contentsline {chapter}{\numberline {4}Tervezés}{10}{chapter.4}%
-\select@language {magyar} \contentsline {section}{\numberline {4.1}A rendszer architektúrája}{10}{section.4.1}%
-\select@language {magyar} \contentsline {section}{\numberline {4.2}A megfigyelés és a helyzetfelismerés}{12}{section.4.2}%
-\select@language {magyar} \contentsline {section}{\numberline {4.3}A javaslatkészítés}{13}{section.4.3}%
-\select@language {magyar} \contentsline {section}{\numberline {4.4}A jóváhagyás és a biztonságos végrehajtás}{14}{section.4.4}%
-\select@language {magyar} \contentsline {section}{\numberline {4.5}Az adattárolás és a felhasználói interakció}{14}{section.4.5}%
-\select@language {magyar} \contentsline {section}{\numberline {4.6}Technológiaválasztások}{14}{section.4.6}%
-\select@language {magyar} \contentsline {chapter}{\numberline {5}Implementáció és üzembe helyezés}{15}{chapter.5}%
-\select@language {magyar} \contentsline {section}{\numberline {5.1}Lokális fejlesztés}{15}{section.5.1}%
-\select@language {magyar} \contentsline {section}{\numberline {5.2}A Microsoft Azure környezet}{15}{section.5.2}%
-\select@language {magyar} \contentsline {chapter}{\numberline {6}Kiértékelés}{16}{chapter.6}%
-\select@language {magyar} \contentsline {chapter}{\numberline {7}Összegzés és továbbfejlesztési lehetőségek}{17}{chapter.7}%
-\select@language {magyar} \contentsline {chapter}{Irodalomjegyz\'ek}{18}{chapter.7}%
-\select@language {magyar} \contentsline {chapter}{Függelék}{19}{appendix*.9}%
-\select@language {magyar} \contentsline {section}{\numberline {F.1}Nyilatkozat generatív mesterséges intelligencia alkalmazásáról}{19}{section.F.1}%
+\select@language {magyar} \contentsline {section}{\numberline {3.1}A korábbi projekt és a kiinduló tapasztalatok}{8}{section.3.1}%
+\select@language {magyar} \contentsline {section}{\numberline {3.2}Felhőnatív működés és Kubernetes}{8}{section.3.2}%
+\select@language {magyar} \contentsline {section}{\numberline {3.3}Erőforrás-kezelés és skálázás}{11}{section.3.3}%
+\select@language {magyar} \contentsline {section}{\numberline {3.4}Nagy nyelvi modellek és ágensműködés}{12}{section.3.4}%
+\select@language {magyar} \contentsline {subsection}{\numberline {3.4.1}A nyelvi modell bemenete és válasza}{12}{subsection.3.4.1}%
+\select@language {magyar} \contentsline {subsection}{\numberline {3.4.2}Eszközhasználat és emberi felügyelet}{13}{subsection.3.4.2}%
+\select@language {magyar} \contentsline {section}{\numberline {3.5}Kapcsolódó megoldások és a saját megközelítés helye}{14}{section.3.5}%
+\select@language {magyar} \contentsline {chapter}{\numberline {4}Tervezés}{16}{chapter.4}%
+\select@language {magyar} \contentsline {section}{\numberline {4.1}A rendszer architektúrája}{16}{section.4.1}%
+\select@language {magyar} \contentsline {section}{\numberline {4.2}A megfigyelés és a helyzetfelismerés}{18}{section.4.2}%
+\select@language {magyar} \contentsline {section}{\numberline {4.3}A javaslatkészítés}{19}{section.4.3}%
+\select@language {magyar} \contentsline {section}{\numberline {4.4}A jóváhagyás és a biztonságos végrehajtás}{20}{section.4.4}%
+\select@language {magyar} \contentsline {section}{\numberline {4.5}Az adattárolás és a felhasználói interakció}{22}{section.4.5}%
+\select@language {magyar} \contentsline {section}{\numberline {4.6}Technológiaválasztások}{24}{section.4.6}%
+\select@language {magyar} \contentsline {subsection}{\numberline {4.6.1}A háttéralkalmazás technológiái}{24}{subsection.4.6.1}%
+\select@language {magyar} \contentsline {subsection}{\numberline {4.6.2}A megfigyelés és a modellkapcsolat eszközei}{24}{subsection.4.6.2}%
+\select@language {magyar} \contentsline {subsection}{\numberline {4.6.3}Az adattárolás és a megjelenítés technológiái}{25}{subsection.4.6.3}%
+\select@language {magyar} \contentsline {chapter}{\numberline {5}Implementáció és üzembe helyezés}{26}{chapter.5}%
+\select@language {magyar} \contentsline {section}{\numberline {5.1}Lokális fejlesztés}{26}{section.5.1}%
+\select@language {magyar} \contentsline {section}{\numberline {5.2}A Microsoft Azure környezet}{26}{section.5.2}%
+\select@language {magyar} \contentsline {chapter}{\numberline {6}Kiértékelés}{27}{chapter.6}%
+\select@language {magyar} \contentsline {chapter}{\numberline {7}Összegzés és továbbfejlesztési lehetőségek}{28}{chapter.7}%
+\select@language {magyar} \contentsline {chapter}{Irodalomjegyz\'ek}{29}{chapter.7}%
+\select@language {magyar} \contentsline {chapter}{Függelék}{32}{appendix*.15}%
+\select@language {magyar} \contentsline {section}{\numberline {F.1}Nyilatkozat generatív mesterséges intelligencia alkalmazásáról}{32}{section.F.1}%
+\select@language {magyar} \contentsline {section}{\numberline {F.2}A javaslatkészítés rendszerutasítása}{33}{section.F.2}%
+\select@language {magyar} \contentsline {section}{\numberline {F.3}A konfigurációs Python-fájl részlete}{33}{section.F.3}%

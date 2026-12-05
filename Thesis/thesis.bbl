@@ -26,7 +26,7 @@
   \bibEarlyBegin
 \else \let\bibEarlyEnd\relax \fi
 
-\begin{thebibliography}{1}
+\begin{thebibliography}{10}
 \frenchspacing
 \makeatletter
 \global\def\bibIE@lowc{%
@@ -93,61 +93,214 @@
 \def\bibInSelf#1{In u\H{o}: }
 \csname bibOverride\endcsname
 
+\bibitem{cadvisor_prometheus_metrics}
+{cAdvisor Hozzájárulók}:
+\bibNewBlock {Monitoring cAdvisor with Prometheus}.
+\bibNewBlock
+  \url{https://github.com/google/cadvisor/blob/master/docs/storage/prometheus.md},
+  2026.
+\bibNewBlock Megtekintés dátuma: 2026-11-15.
+
 \bibitem{CNCF}
 {Cloud Native Computing Foundation}:
 \bibNewBlock Cloud native computing foundation definition.
 \bibNewBlock \url{https://github.com/cncf/toc/blob/main/DEFINITION.md}, 2025.
 \bibNewBlock Megtekintés dátuma: 2026-09-23.
 
+\bibitem{docker_multiplatform}
+{Docker Inc.}:
+\bibNewBlock {Docker: Building Multi-Platform Images}.
+\bibNewBlock \url{https://docs.docker.com/build/building/multi-platform/},
+  2026.
+\bibNewBlock Megtekintés dátuma: 2026-11-15.
+
+\bibitem{mdn_fetch_api}
+{Egyéni mozilla.org közreműködők}:
+\bibNewBlock {Using Fetch API}.
+\bibNewBlock
+  \url{https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch},
+  2026.
+\bibNewBlock Megtekintés dátuma: 2026-11-15.
+
+\bibitem{fastapi}
+{FastAPI Szerzők}:
+\bibNewBlock {FastAPI Documentation}.
+\bibNewBlock \url{https://fastapi.tiangolo.com/}, 2026.
+\bibNewBlock Megtekintés dátuma: 2026-11-15.
+
+\bibitem{kreibich2010using}
+Jay~A. Kreibich:
+\bibNewBlock {\em Using {SQLite}}.
+\bibNewBlock 2010, O'Reilly Media, Inc.
+
 \bibitem{kubernetesapi}
-{Kubernetes Authors}:
-\bibNewBlock Kubernetes api concepts.
+{Kubernetes Szerzők}:
+\bibNewBlock {Kubernetes API Concepts}.
 \bibNewBlock
   \url{https://kubernetes.io/docs/reference/using-api/api-concepts/}, 2026.
 \bibNewBlock Megtekintés dátuma: 2026-11-15.
 
-\bibitem{NEURIPS2020_6b493230}
-Patrick Lewis\bibAnd 0Ethan Perez\bibAnd 0Aleksandra Piktus\bibAnd 0Fabio
-  Petroni\bibAnd 0Vladimir Karpukhin\bibAnd 0Naman Goyal\bibAnd 0Heinrich
-  K\"{u}ttler\bibAnd 0Mike Lewis\bibAnd 0Wen-tau Yih\bibAnd 0Tim
-  Rockt\"{a}schel\bibAnd 0Sebastian Riedel\bibAnd 2Douwe Kiela:
-\bibNewBlock Retrieval-augmented generation for knowledge-intensive nlp tasks.
-\bibNewBlock In H.~Larochelle\bibAnd 0M.~Ranzato\bibAnd 0R.~Hadsell\bibAnd
-  0M.F. Balcan\bibAnd 2H.~Lin\bibEd 1: {\em Advances in Neural Information
-  Processing Systems} (kon\-fe\-ren\-cia\-anyag), \bibVolume {33.}.
-\bibNewBlock 2020, Curran Associates, Inc., 9459--9474.~p.
+\bibitem{kubernetes_dry_run}
+{Kubernetes Szerzők}:
+\bibNewBlock {Kubernetes API Concepts: Dry Run}.
 \bibNewBlock
-\bibUrll{URL} >https://proceedings.neurips.cc/paper_files/paper/2020/file/
-  6b493230205f780e1bc26945df7481e5-Paper.pdf>.
+  \url{https://kubernetes.io/docs/reference/using-api/api-concepts/#dry-run},
+  2026.
+\bibNewBlock Megtekintés dátuma: 2026-11-15.
+
+\bibitem{kubernetes_versioning}
+{Kubernetes Szerzők}:
+\bibNewBlock {Kubernetes API Concepts: Patch and Apply}.
+\bibNewBlock
+  \url{https://kubernetes.io/docs/reference/using-api/api-concepts/#patch-and-apply},
+  2026.
+\bibNewBlock Megtekintés dátuma: 2026-11-15.
+
+\bibitem{kubernetes_deployment_updating}
+{Kubernetes Szerzők}:
+\bibNewBlock Kubernetes deployment: Updating a deployment.
+\bibNewBlock
+  \url{https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#updating-a-deployment},
+  2026.
+\bibNewBlock Megtekintés dátuma: 2026-11-15.
+
+\bibitem{kubernetes_python_client}
+{Kubernetes Szerzők}:
+\bibNewBlock {Kubernetes Python Client}.
+\bibNewBlock
+  \url{https://github.com/kubernetes-client/python/blob/master/kubernetes/README.md},
+  2026.
+\bibNewBlock Megtekintés dátuma: 2026-11-15.
+
+\bibitem{kubernetes_manage_resources}
+{Kubernetes Szerzők}:
+\bibNewBlock {Resource Management for Pods and Containers}.
+\bibNewBlock
+  \url{https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/},
+  2026.
+\bibNewBlock Megtekintés dátuma: 2026-11-15.
+
+\bibitem{kubernetes_manual_scaling}
+{Kubernetes Szerzők}:
+\bibNewBlock {Scaling Workloads Manually}.
+\bibNewBlock
+  \url{https://kubernetes.io/docs/concepts/workloads/autoscaling/#scaling-workloads-manually},
+  2026.
+\bibNewBlock Megtekintés dátuma: 2026-11-15.
+
+\bibitem{docker_what_is_a_container}
+{Michael Irwin}:
+\bibNewBlock {Docker: What is a Container?}
+\bibNewBlock \url{https://docs.docker.com/learn/content/what-is-a-container/},
+  2026.
+\bibNewBlock Megtekintés dátuma: 2026-11-15.
+
+\bibitem{gpt-5.4-mini}
+{OpenAI Szerzők}:
+\bibNewBlock {GPT-5.4 mini - Our strongest mini model yet for coding, computer
+  use, and subagents}.
+\bibNewBlock \url{https://developers.openai.com/api/docs/models/gpt-5.4-mini},
+  2026.
+\bibNewBlock Megtekintés dátuma: 2026-11-15.
 
 \bibitem{openai_function_calling}
-{OpenAI Authors}:
-\bibNewBlock Openai function calling guide.
+{OpenAI Szerzők}:
+\bibNewBlock {OpenAI Function Calling Guide}.
 \bibNewBlock
   \url{https://developers.openai.com/api/docs/guides/function-calling?api-mode=responses},
   2026.
 \bibNewBlock Megtekintés dátuma: 2026-11-15.
 
 \bibitem{openai_structured_outputs}
-{OpenAI Authors}:
-\bibNewBlock Openai structured outputs guide.
+{OpenAI Szerzők}:
+\bibNewBlock {OpenAI Structured Outputs Guide}.
 \bibNewBlock
   \url{https://developers.openai.com/api/docs/guides/structured-outputs?api-mode=responses},
   2026.
 \bibNewBlock Megtekintés dátuma: 2026-11-15.
 
 \bibitem{openai_text_guides}
-{OpenAI Authors}:
-\bibNewBlock Openai text api guides: Message roles and instruction following.
+{OpenAI Szerzők}:
+\bibNewBlock {OpenAI Text API Guides: Message Roles and Instruction Following}.
 \bibNewBlock
   \url{https://developers.openai.com/api/docs/guides/text#message-roles-and-instruction-following},
   2026.
 \bibNewBlock Megtekintés dátuma: 2026-11-15.
 
 \bibitem{prometheus}
-{Prometheus Authors}:
-\bibNewBlock Prometheus: Overview.
+{Prometheus Szerzők}:
+\bibNewBlock {Prometheus: Overview}.
 \bibNewBlock \url{https://prometheus.io/docs/introduction/overview/}, 2026.
+\bibNewBlock Megtekintés dátuma: 2026-11-15.
+
+\bibitem{pydantic_models}
+{Pydantic Services Inc.}:
+\bibNewBlock {Pydantic Models Documentation}.
+\bibNewBlock
+  \url{https://pydantic.dev/docs/validation/latest/concepts/models/}, 2026.
+\bibNewBlock Megtekintés dátuma: 2026-11-15.
+
+\bibitem{sqlite3python}
+{Python Szerzők}:
+\bibNewBlock {sqlite3 — DB-API 2.0 interface for SQLite databases}.
+\bibNewBlock \url{https://docs.python.org/3/library/sqlite3.html}, 2026.
+\bibNewBlock Megtekintés dátuma: 2026-11-15.
+
+\bibitem{swagger_ui}
+{Swagger UI hozzájárulók}:
+\bibNewBlock {Swagger UI Documentation}.
+\bibNewBlock
+  \url{https://github.com/swagger-api/swagger-ui/blob/main/README.md}, 2026.
+\bibNewBlock Megtekintés dátuma: 2026-11-15.
+
+\bibitem{kubernetes_container_runtimes}
+{The Kubernetes Authors}:
+\bibNewBlock {Container Runtimes}.
+\bibNewBlock
+  \url{https://kubernetes.io/docs/setup/production-environment/container-runtimes/},
+  2026.
+\bibNewBlock Megtekintés dátuma: 2026-11-15.
+
+\bibitem{kubernetes_components}
+{The Kubernetes Authors}:
+\bibNewBlock {Kubernetes Components}.
+\bibNewBlock \url{https://kubernetes.io/docs/concepts/overview/components/},
+  2026.
+\bibNewBlock Megtekintés dátuma: 2026-11-15.
+
+\bibitem{kubernetes_namespaces}
+{The Kubernetes Authors}:
+\bibNewBlock {Namespaces}.
+\bibNewBlock
+  \url{https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/},
+  2026.
+\bibNewBlock Megtekintés dátuma: 2026-11-15.
+
+\bibitem{kubernetes_objects}
+{The Kubernetes Authors}:
+\bibNewBlock {Objects in Kubernetes}.
+\bibNewBlock
+  \url{https://kubernetes.io/docs/concepts/overview/working-with-objects/},
+  2026.
+\bibNewBlock Megtekintés dátuma: 2026-11-15.
+
+\bibitem{kubernetes_pods}
+{The Kubernetes Authors}:
+\bibNewBlock {Pods}.
+\bibNewBlock \url{https://kubernetes.io/docs/concepts/workloads/pods/}, 2026.
+\bibNewBlock Megtekintés dátuma: 2026-11-15.
+
+\bibitem{kubernetes_service}
+{The Kubernetes Authors}:
+\bibNewBlock {Service}.
+\bibNewBlock
+  \url{https://kubernetes.io/docs/concepts/services-networking/service/}, 2026.
+\bibNewBlock Megtekintés dátuma: 2026-11-15.
+
+\bibitem{uvicorn}
+{Uvicorn Szerzők}:
+\bibNewBlock {Uvicorn Documentation}.
+\bibNewBlock \url{https://uvicorn.dev/}, 2026.
 \bibNewBlock Megtekintés dátuma: 2026-11-15.
 
 \bibitem{wang2024survey}
@@ -155,7 +308,7 @@ Lei Wang\bibAnd 0Chen Ma\bibAnd 0Xueyang Feng\bibAnd 0Zeyu Zhang\bibAnd 0Hao
   Yang\bibAnd 0Jingsen Zhang\bibAnd 0Zhiyuan Chen\bibAnd 0Jiakai Tang\bibAnd
   0Xu~Chen\bibAnd 0Yankai Lin\bibEtAl .:
 \bibNewBlock A survey on large language model based autonomous agents.
-\bibNewBlock {\em Frontiers of computer science}, 18. \'evf. (2024) 6. sz.,
+\bibNewBlock {\em {Frontiers of computer science}}, 18. \'evf. (2024) 6. sz.,
   186345.~p.
 
 \end{thebibliography}
