@@ -1,19 +1,19 @@
 \select@language {magyar} \contentsline {chapter}{Kivonat}{i}{chapter*.2}%
 \select@language {english} \contentsline {chapter}{Abstract}{ii}{chapter*.3}%
 \select@language {magyar} \contentsline {chapter}{\numberline {1}Bevezetés}{1}{chapter.1}%
-\select@language {magyar} \contentsline {chapter}{\numberline {2}A feladat értelmezése}{4}{chapter.2}%
-\select@language {magyar} \contentsline {section}{\numberline {2.1} A feladat célja és értelmezése}{4}{section.2.1}%
-\select@language {magyar} \contentsline {section}{\numberline {2.2}A vizsgált metrikák és a beavatkozások hatóköre}{6}{section.2.2}%
-\select@language {magyar} \contentsline {section}{\numberline {2.3}Funkcionális követelmények}{6}{section.2.3}%
-\select@language {magyar} \contentsline {section}{\numberline {2.4}Kiértékelés módja}{7}{section.2.4}%
-\select@language {magyar} \contentsline {chapter}{\numberline {3}Előzmények és elméleti háttér}{8}{chapter.3}%
-\select@language {magyar} \contentsline {section}{\numberline {3.1}A korábbi projekt és a kiinduló tapasztalatok}{8}{section.3.1}%
-\select@language {magyar} \contentsline {section}{\numberline {3.2}Felhőnatív működés és Kubernetes}{8}{section.3.2}%
-\select@language {magyar} \contentsline {section}{\numberline {3.3}Erőforrás-kezelés és skálázás}{11}{section.3.3}%
-\select@language {magyar} \contentsline {section}{\numberline {3.4}Nagy nyelvi modellek és ágensműködés}{12}{section.3.4}%
-\select@language {magyar} \contentsline {subsection}{\numberline {3.4.1}A nyelvi modell bemenete és válasza}{12}{subsection.3.4.1}%
-\select@language {magyar} \contentsline {subsection}{\numberline {3.4.2}Eszközhasználat és emberi felügyelet}{13}{subsection.3.4.2}%
-\select@language {magyar} \contentsline {section}{\numberline {3.5}Kapcsolódó megoldások és a saját megközelítés helye}{14}{section.3.5}%
+\select@language {magyar} \contentsline {chapter}{\numberline {2}A feladat értelmezése}{3}{chapter.2}%
+\select@language {magyar} \contentsline {section}{\numberline {2.1} A feladat célja és értelmezése}{3}{section.2.1}%
+\select@language {magyar} \contentsline {section}{\numberline {2.2}A vizsgált metrikák és a beavatkozások hatóköre}{5}{section.2.2}%
+\select@language {magyar} \contentsline {section}{\numberline {2.3}Funkcionális követelmények}{5}{section.2.3}%
+\select@language {magyar} \contentsline {section}{\numberline {2.4}Kiértékelés módja}{6}{section.2.4}%
+\select@language {magyar} \contentsline {chapter}{\numberline {3}Előzmények és elméleti háttér}{7}{chapter.3}%
+\select@language {magyar} \contentsline {section}{\numberline {3.1}A korábbi projekt és a kiinduló tapasztalatok}{7}{section.3.1}%
+\select@language {magyar} \contentsline {section}{\numberline {3.2}Felhőnatív működés és Kubernetes}{7}{section.3.2}%
+\select@language {magyar} \contentsline {section}{\numberline {3.3}Erőforrás-kezelés és skálázás}{8}{section.3.3}%
+\select@language {magyar} \contentsline {section}{\numberline {3.4}Nagy nyelvi modellek és ágensműködés}{11}{section.3.4}%
+\select@language {magyar} \contentsline {subsection}{\numberline {3.4.1}A nyelvi modell bemenete és válasza}{11}{subsection.3.4.1}%
+\select@language {magyar} \contentsline {subsection}{\numberline {3.4.2}Eszközhasználat és emberi felügyelet}{12}{subsection.3.4.2}%
+\select@language {magyar} \contentsline {section}{\numberline {3.5}Kapcsolódó megoldások és a saját megközelítés helye}{13}{section.3.5}%
 \select@language {magyar} \contentsline {chapter}{\numberline {4}Tervezés}{16}{chapter.4}%
 \select@language {magyar} \contentsline {section}{\numberline {4.1}A rendszer architektúrája}{16}{section.4.1}%
 \select@language {magyar} \contentsline {section}{\numberline {4.2}A megfigyelés és a helyzetfelismerés}{18}{section.4.2}%
@@ -30,7 +30,7 @@
 \select@language {magyar} \contentsline {chapter}{\numberline {6}Kiértékelés}{27}{chapter.6}%
 \select@language {magyar} \contentsline {chapter}{\numberline {7}Összegzés és továbbfejlesztési lehetőségek}{28}{chapter.7}%
 \select@language {magyar} \contentsline {chapter}{Irodalomjegyz\'ek}{29}{chapter.7}%
-\select@language {magyar} \contentsline {chapter}{Függelék}{32}{appendix*.15}%
+\select@language {magyar} \contentsline {chapter}{Függelék}{32}{appendix*.17}%
 \select@language {magyar} \contentsline {section}{\numberline {F.1}Nyilatkozat generatív mesterséges intelligencia alkalmazásáról}{32}{section.F.1}%
 \select@language {magyar} \contentsline {section}{\numberline {F.2}A javaslatkészítés rendszerutasítása}{33}{section.F.2}%
 \select@language {magyar} \contentsline {section}{\numberline {F.3}A konfigurációs Python-fájl részlete}{33}{section.F.3}%

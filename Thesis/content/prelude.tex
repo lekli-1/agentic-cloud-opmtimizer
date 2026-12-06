@@ -83,7 +83,7 @@ Korábban említettem, hogy önálló labor tantárgy keretein belül foglalkozt
 a felhőnatív architektúra elemeivel egy konkrét webapplikáció fejlesztése révén,
 amely egy weboldalra könnyen beágyazható csevegőrobotot takart. Az akkori
 feladat során mély betekintést nyertem a felhőnatív applikációk világába, illetve
-a nagy nyelvi modellek használatába \cite{ONALLO_LABOR_BESZAMOLO}.
+a nagy nyelvi modellek használatába.
 
 A korábbi és ezen projekt között sok átfedés
 van a használt technológiák terén. Az általam megvalósított felhőoptimalizáló
@@ -246,7 +246,7 @@ erőforrás-használatból indul ki \cite{kubernetes_manage_resources}.
 % Hivatkozás: CPU-limit érvényesítése a Kubernetes-forrásból; a CPU-időkvóta
 % és az időszak mechanizmusa a Linux CFS Bandwidth Control dokumentációjából.
 % https://docs.kernel.org/scheduler/sched-bwc.html
-A korlátok (\texttt{limits}) már a futás közbeni erőforrás-használatot
+A korlátok (limits) már a futás közbeni erőforrás-használatot
 szabályozzák. A CPU-limit érvényesítésének alapmechanizmusa Linuxon a
 folyamatcsoporthoz rendelt CPU-időkvóta. Ez meghatározza, hogy egy adott
 időszakon belül mennyi CPU-időt használhatnak fel a konténer folyamatai.
@@ -323,8 +323,8 @@ A nagy nyelvi modell (Large Language Model, LLM) nagy mennyiségű
 szöveges adaton tanított modell, amely a tanult mintázatok és a kapott
 bemenet alapján állít elő választ. A bemenetben szövegesen megadható,
 hogy milyen feladatot kell elvégeznie, például milyen szempontok szerint
-értékeljen egy adathalmazt. A válasz nem feltétlenül csak csevegőszöveg:
-magyarázat mellett számszerű vagy más, rendszerezett adatokat is
+értékeljen egy adathalmazt. A válasz nem feltétlenül csak csevegőszöveg,
+magyarázat mellett számszerű vagy más, strukturált adatokat is
 tartalmazhat. A modell így egy adatfeldolgozó alkalmazás részeként is
 használható \cite{wang2024survey,openai_text_guides}.
 
@@ -339,30 +339,16 @@ A futó alkalmazások pillanatnyi állapota nem következik a modell
 tanítás során megszerzett ismereteiből, ezért ezeket az információkat
 az alkalmazásnak kell a bemenetben biztosítania.
 
-% Szerkesztői megjegyzés: megfontolandó RAG-kitérő, a 3.4-tervben egyeztetve.
-% A végleges szerkesztéskor ellenőrizni, hogy nem ismétli-e a 3.1-et.
-% Szövegátvétel: a változatlan kommentblokk RAG-definíciós mondata.
-A visszakeresés és a szöveggenerálás összekapcsolására szolgál az úgynevezett
-RAG (Retrieval-Augmented Generation) \cite{NEURIPS2020_6b493230}, vagyis visszakereséssel kiegészített szöveggenerálás.
-Ilyenkor a rendszer egy külső tudásforrásban keresi meg a kérdéshez
-kapcsolódó információkat, majd ezekkel egészíti ki a modell bemenetét.
-A válasz így az adott feladathoz kiválasztott információkra is
-támaszkodhat. A kontextus azonban nem csak visszakereséssel állítható
-össze: a rendelkezésre álló mérési adatok közvetlenül is átadhatók
-a modellnek.
 
 A válasz további felhasználását megkönnyíti, ha az előre meghatározott
 szerkezetű adatként érkezik. A JSON (JavaScript Object Notation)
-adatcsere-formátumban például külön mezőben szerepelhet egy javasolt
+struktúrált adat formátumban például külön mezőben szerepelhet egy javasolt
 érték és a hozzá tartozó indoklás. A JSON-séma megadhatja a szükséges
 mezőket és azok adattípusát. A strukturált kimenet támogatásával a
 modelltől ilyen séma szerint kérhető a válasz
 \cite{openai_structured_outputs}.
 A programnak így nem a szöveges magyarázatból kell kinyernie az adatokat,
 hanem a megfelelő mezőket dolgozhatja fel.
-A szabályos szerkezet ugyanakkor önmagában nem bizonyítja, hogy
-a javaslat célszerű; a feladathoz tartozó feltételeket külön kell
-ellenőrizni.
 
 \subsection{Eszközhasználat és emberi felügyelet}
 \label{subsec:tools-human-supervision}
@@ -376,7 +362,7 @@ segíti a következő lépés kiválasztását. Az ágens így nem azonos
 magával a nyelvi modellel, hanem a modell és a környezethez kapcsolódó
 program együttes működését jelenti \cite{wang2024survey}.
 
-Az eszközhasználat, vagyis a \emph{function calling} során az alkalmazás
+Az eszközhasználat (function calling) során az alkalmazás
 leírja, milyen eszközök állnak rendelkezésre, mire szolgálnak,
 és milyen bemenetet várnak. Egy eszköz lehet például egy külső rendszer
 állapotát lekérdező művelet. Amikor a modellnek további adatra vagy
@@ -401,7 +387,7 @@ példa a Yao és munkatársai által bemutatott ReAct megközelítés.
 Ebben a modell következtetési lépései és a környezettel való
 interakció váltakozva segítik a feladat megoldását. Egy külső
 információforrás lekérdezése például olyan adatot szolgáltathat,
-amely alapján a modell módosíthatja a következő lépést \cite{REACT}.
+amely alapján a modell módosíthatja a következő lépést \cite{yao2022react}.
 
 Emberi felügyelet mellett a javaslatkészítés és a beavatkozás
 engedélyezése különválasztható. A modell elkészítheti a javaslatot
@@ -412,24 +398,48 @@ alkalmazásban megadott feltételeknek. A rendszerutasítás a modell
 válaszát irányítja, a ténylegesen megengedett műveleteket viszont
 az alkalmazásban megvalósított szabályok határolják.
 
-A következőkben a Kubernetes hagyományos szabályozóit és az
-erőforrás-kezeléshez kapcsolódó kutatási megoldásokat tekintem át,
-majd ezekhez viszonyítva mutatom be a saját megközelítés helyét.
-
 \section{Kapcsolódó megoldások és a saját megközelítés helye}
 \label{sec:related-resource-management}
 
+A Kuberneteshez léteznek hagyományos erőforrás-szabályozó megoldások.
+Az alábbiakban ezek közül mutatom be a kettő legfontosabbat,
+hogy elhelyezzem közöttük a saját rendszeremet.
 A kapcsolódó megoldásokat a felhasznált adatok, a döntési módszer
 és a beavatkozás alapján hasonlítom össze.
 
 % Hivatkozás: a HPA célérték-alapú példányszám-szabályozása és metrikaforrásai.
 % https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/
-A Kubernetes Horizontal Pod Autoscaler (HPA) a megfigyelt metrikákat
+Horizontális skálázáshoz a Kubernetes Horizontal Pod Autoscaler (HPA) a megfigyelt metrikákat
 megadott célértékekhez viszonyítva szabályozza az alkalmazás
 példányszámát. CPU- és memóriaadatok mellett egyedi vagy külső
 metrikákat is használhat. A vezérlő automatikusan módosítja a
 példányszámot, a megfelelő metrikaforrás és a célértékek megadása
-pedig az üzemeltető feladata \cite{KUBERNETES_HPA}.
+pedig az üzemeltető feladata \cite{kubernetes_hpa}.
+
+A HPA és a Deployment kapcsolatát a \ref{fig:hpa-architecture}. ábra
+szemlélteti.
+\begin{figure}[H]
+    \centering
+    % A hivatkozott Kubernetes-oldal működési ábrája PNG-ként:
+    % figures/7_hpa_architecture.png
+    \IfFileExists{figures/7_hpa_architecture.png}{
+        \includegraphics[width=0.5\textwidth]{figures/7_hpa_architecture.png}
+    }{
+        \fbox{\parbox[c][4cm][c]{0.85\textwidth}{
+            \centering A HPA működését bemutató ábra helye.\\
+            \texttt{7\_hpa\_architecture.png}
+        }}
+    }
+    \caption{A HPA és a Deployment példányszám-szabályozásának kapcsolata.
+    Forrás: The Kubernetes Authors \cite{kubernetes_hpa}.
+    \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.}
+    \label{fig:hpa-architecture}
+\end{figure}
+
+
+\flushbottom
+\pagebreak[4]
+\raggedbottom
 
 % Hivatkozás: a VPA használati adatokon alapuló ajánlásai és az Off frissítési mód.
 % https://github.com/kubernetes/autoscaler/tree/master/vertical-pod-autoscaler
@@ -437,37 +447,32 @@ pedig az üzemeltető feladata \cite{KUBERNETES_HPA}.
 A Vertical Pod Autoscaler (VPA) a használat alakulása alapján
 javasol CPU- és memóriaigényeket a Podok konténereihez.
 Az ajánlások alkalmazását a beállított frissítési mód határozza meg.
-A frissítési házirend \texttt{Off} módjában az ajánlások elkészülnek
+A frissítési házirend Off módjában az ajánlások elkészülnek
 és megtekinthetők, de a VPA nem módosítja automatikusan a Podok
-erőforrás-beállításait \cite{KUBERNETES_VPA}.
+erőforrás-beállításait \cite{kubernetes_vpa}.
 
-% Hivatkozás: Zhang és munkatársai, Sinan: ML-Based and QoS-Aware Resource
-% Management for Cloud Microservices, ASPLOS 2021; tanított előrejelző modellek
-% és alkalmazásszintű késleltetési cél.
-% https://doi.org/10.1145/3445814.3446693
-% https://par.nsf.gov/servlets/purl/10232631
-A Zhang és munkatársai által bemutatott Sinan gépi tanulási modellekkel
-támogatja a mikroszolgáltatások erőforrás-kezelését.
-A célja az erőforrások takarékos felhasználása a teljes alkalmazás
-késleltetési céljának betartása mellett.
-A döntéshez az erőforrás- és teljesítményadatokat, valamint a
-szolgáltatások közötti függőségek hatását is figyelembe veszi.
-Két tanított modell a közeli késleltetést és a későbbi célmegsértés
-valószínűségét jelzi előre. A módszer előkészítéséhez ezért
-adatgyűjtés és modelltanítás is tartozik \cite{SINAN}.
+A VPA fő komponenseit és az ajánlások alkalmazását a
+\ref{fig:vpa-architecture}. ábra mutatja.
+\begin{figure}[H]
+    \centering
+    % A hivatkozott Kubernetes-oldal működési ábrája PNG-ként:
+    % https://kubernetes.io/images/docs/concepts/vpa-architecture.svg
+    % figures/8_vpa_operation.png
+    \IfFileExists{figures/8_vpa_architecture.png}{
+        \includegraphics[width=\textwidth]{figures/8_vpa_architecture.png}
+    }{
+        \fbox{\parbox[c][4cm][c]{0.85\textwidth}{
+            \centering A VPA működését bemutató ábra helye.\\
+            \texttt{8\_vpa\_architecture.png}
+        }}
+    }
+    \caption{A VPA fő komponensei és az erőforrás-ajánlások alkalmazása.
+    Forrás: The Kubernetes Authors \cite{kubernetes_vpa}.
+    \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.}
+    \label{fig:vpa-architecture}
+\end{figure}
 
-% Hivatkozás: Bai és munkatársai, ORACL, IEEE Transactions on Services Computing,
-% 2026; LLM-alapú allokáció, hibaok-feltárás és a modell előzetes felkészítése.
-% https://doi.org/10.1109/TSC.2026.3707982
-% https://arxiv.org/html/2602.05292v1
-Az ORACL nagy nyelvi modellt használ az erőforrás-allokáció és a
-hibaokok feltárásának összekapcsolására. Az erőforrásadatok mellett
-a késleltetést, a szolgáltatási célokat és a hibajeleket is
-figyelembe veszi. A szerzők a rendszerhez tanítóadatokat állítanak össze,
-és a modell következtetési lépéseit felügyelt finomhangolással,
-valamint megerősítéses tanulással fejlesztik.
-Az ORACL így egy előzetesen a feladathoz igazított modellre épülő
-megközelítés \cite{ORACL}.
+
 
 A bemutatott megoldások és a saját rendszer fő jellemzőit a
 \ref{tab:resource-management-comparison}. táblázat foglalja össze.
@@ -489,14 +494,6 @@ A bemutatott megoldások és a saját rendszer fő jellemzőit a
         \raggedright VPA & \raggedright Használati előzményekből ajánlás &
         \raggedright Podbeállítások ajánlása vagy módosítása &
         \raggedright VPA és frissítési házirend \tabularnewline
-        \hline
-        \raggedright Sinan & \raggedright Erőforrás- és késleltetési adatok; tanított modellek &
-        \raggedright Rétegenkénti erőforrás-allokáció &
-        \raggedright Adatgyűjtés és modelltanítás \tabularnewline
-        \hline
-        \raggedright ORACL & \raggedright Többféle telemetria; LLM-es hibaok-feltárás és allokáció &
-        \raggedright Erőforrás-allokáció &
-        \raggedright Tanítóadatok és finomhangolás \tabularnewline
         \hline
         \raggedright Saját rendszer & \raggedright CPU- és memóriaadatok; szabályok és LLM-javaslat &
         \raggedright Erőforrásértékek és példányszám, jóváhagyással &

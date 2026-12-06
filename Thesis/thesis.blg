@@ -22,50 +22,49 @@ Reallocated wiz_functions (elt_size=4) to 6000 items from 3000.
 Reallocated singl_function (elt_size=4) to 100 items from 50.
 Database file #1: bib/mybib.bib
 Warning--I didn't find a database entry for "ONALLO_LABOR_BESZAMOLO"
-Warning--I didn't find a database entry for "LINUX_CPU_KVOTA"
 Reallocated singl_function (elt_size=4) to 100 items from 50.
 Reallocated singl_function (elt_size=4) to 100 items from 50.
 Reallocated singl_function (elt_size=4) to 100 items from 50.
 Reallocated singl_function (elt_size=4) to 100 items from 50.
-You've used 30 entries,
+You've used 34 entries,
             4991 wiz_defined-function locations,
-            1248 strings with 15852 characters,
-and the built_in function-call counts, 62905 in all, are:
-= -- 11837
-> -- 260
+            1261 strings with 16442 characters,
+and the built_in function-call counts, 72721 in all, are:
+= -- 13674
+> -- 319
 < -- 3
-+ -- 4624
-- -- 233
-* -- 823
-:= -- 2548
-add.period$ -- 91
-call.type$ -- 30
-change.case$ -- 128
++ -- 5358
+- -- 276
+* -- 965
+:= -- 2955
+add.period$ -- 103
+call.type$ -- 34
+change.case$ -- 150
 chr.to.int$ -- 0
-cite$ -- 30
-duplicate$ -- 9949
-empty$ -- 1348
-format.name$ -- 80
-if$ -- 13340
+cite$ -- 34
+duplicate$ -- 11482
+empty$ -- 1531
+format.name$ -- 100
+if$ -- 15395
 int.to.chr$ -- 0
-int.to.str$ -- 30
-missing$ -- 4
-newline$ -- 274
-num.names$ -- 60
-pop$ -- 2013
+int.to.str$ -- 34
+missing$ -- 5
+newline$ -- 297
+num.names$ -- 68
+pop$ -- 2341
 preamble$ -- 1
-purify$ -- 99
+purify$ -- 117
 quote$ -- 22
-skip$ -- 434
+skip$ -- 497
 stack$ -- 0
-substring$ -- 6869
-swap$ -- 6786
+substring$ -- 7960
+swap$ -- 7881
 text.length$ -- 3
 text.prefix$ -- 0
 top$ -- 0
-type$ -- 148
+type$ -- 168
 warning$ -- 0
-while$ -- 356
-width$ -- 32
-write$ -- 450
-(There were 2 warnings)
+while$ -- 416
+width$ -- 36
+write$ -- 496
+(There was 1 warning)

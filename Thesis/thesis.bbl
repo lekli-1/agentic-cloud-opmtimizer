@@ -253,11 +253,27 @@ Jay~A. Kreibich:
   \url{https://github.com/swagger-api/swagger-ui/blob/main/README.md}, 2026.
 \bibNewBlock Megtekintés dátuma: 2026-11-15.
 
+\bibitem{linux_cpu_quota}
+{The kernel development community}:
+\bibNewBlock {CFS Bandwidth Control}.
+\bibNewBlock
+  \url{https://docs.kernel.org/scheduler/sched-bwc.html#cfs-bandwidth-control},
+  2026.
+\bibNewBlock Megtekintés dátuma: 2026-11-15.
+
 \bibitem{kubernetes_container_runtimes}
 {The Kubernetes Authors}:
 \bibNewBlock {Container Runtimes}.
 \bibNewBlock
   \url{https://kubernetes.io/docs/setup/production-environment/container-runtimes/},
+  2026.
+\bibNewBlock Megtekintés dátuma: 2026-11-15.
+
+\bibitem{kubernetes_hpa}
+{The Kubernetes Authors}:
+\bibNewBlock {Horizontal Pod Autoscaler}.
+\bibNewBlock
+  \url{https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/},
   2026.
 \bibNewBlock Megtekintés dátuma: 2026-11-15.
 
@@ -297,6 +313,14 @@ Jay~A. Kreibich:
   \url{https://kubernetes.io/docs/concepts/services-networking/service/}, 2026.
 \bibNewBlock Megtekintés dátuma: 2026-11-15.
 
+\bibitem{kubernetes_vpa}
+{The Kubernetes Authors}:
+\bibNewBlock {Vertical Pod Autoscaler}.
+\bibNewBlock
+  \url{https://kubernetes.io/docs/concepts/workloads/autoscaling/vertical-pod-autoscale/},
+  2026.
+\bibNewBlock Megtekintés dátuma: 2026-11-15.
+
 \bibitem{uvicorn}
 {Uvicorn Szerzők}:
 \bibNewBlock {Uvicorn Documentation}.
@@ -310,5 +334,11 @@ Lei Wang\bibAnd 0Chen Ma\bibAnd 0Xueyang Feng\bibAnd 0Zeyu Zhang\bibAnd 0Hao
 \bibNewBlock A survey on large language model based autonomous agents.
 \bibNewBlock {\em {Frontiers of computer science}}, 18. \'evf. (2024) 6. sz.,
   186345.~p.
+
+\bibitem{yao2022react}
+Shunyu Yao\bibAnd 0Jeffrey Zhao\bibAnd 0Dian Yu\bibAnd 0Nan Du\bibAnd 0Izhak
+  Shafran\bibAnd 0Karthik Narasimhan\bibAnd 2Yuan Cao:
+\bibNewBlock React: Synergizing reasoning and acting in language models.
+\bibNewBlock {\em arXiv preprint arXiv:2210.03629}, 2022.
 
 \end{thebibliography}
